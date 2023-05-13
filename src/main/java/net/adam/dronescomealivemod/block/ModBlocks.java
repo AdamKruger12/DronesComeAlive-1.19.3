@@ -23,12 +23,6 @@ public class ModBlocks {
     public static final RegistryObject<Block> TITANIUM_ORE_BLOCK = registerBlock("titanium_ore_block",
             ()-> new DropExperienceBlock(BlockBehaviour.Properties.of(Material.STONE).strength(5f).requiresCorrectToolForDrops(),UniformInt.of(3,6)));
 
-//    public static final RegistryObject<Block> DEEPSLATE_TITANIUM_ORE_BLOCK = registerBlock("titanium_ore_block",
-//            ()-> new DropExperienceBlock(BlockBehaviour.Properties.of(Material.METAL).strength(8f).requiresCorrectToolForDrops(),UniformInt.of(2,6)));
-//
-//    public static final RegistryObject<Block> NETHER_TITANIUM_ORE_BLOCK = registerBlock("titanium_ore_block",
-//            ()-> new DropExperienceBlock(BlockBehaviour.Properties.of(Material.METAL).strength(4f).requiresCorrectToolForDrops(),UniformInt.of(2,6)));
-
     public static final RegistryObject<Block> TITANIUM_BLOCK = registerBlock("titanium_block",
             ()-> new Block(BlockBehaviour.Properties.of(Material.STONE).strength(6f).requiresCorrectToolForDrops()));
 
