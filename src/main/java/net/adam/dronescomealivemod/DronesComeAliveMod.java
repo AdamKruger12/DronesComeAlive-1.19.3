@@ -7,7 +7,7 @@ import net.adam.dronescomealivemod.item.ModItems;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.CreativeModeTabEvent;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -27,11 +27,15 @@ public class DronesComeAliveMod
     {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
+        ModCreativeModeTabs.register(modEventBus);
+
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);
+
+        EntityInit.EntityTypes.register(modEventBus);
 
         modEventBus.addListener(this::addCreative);
     }
@@ -40,21 +44,21 @@ public class DronesComeAliveMod
     {
     }
 
-    private void addCreative(CreativeModeTabEvent.BuildContents event)
+    private void addCreative(BuildCreativeModeTabContentsEvent event)
     {
-        if(event.getTab() == CreativeModeTabs.SEARCH){
+        if(event.getTabKey() == CreativeModeTabs.SEARCH){
             event.accept(ModItems.TITANIUM_ORE);
             event.accept(ModItems.TITANIUM_INGOT);
             event.accept(ModBlocks.TITANIUM_ORE_BLOCK);
             event.accept(ModBlocks.TITANIUM_BLOCK);
         }
 
-        if(event.getTab() == CreativeModeTabs.BUILDING_BLOCKS){
+        if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
             event.accept(ModBlocks.TITANIUM_ORE_BLOCK);
             event.accept(ModBlocks.TITANIUM_BLOCK);
         }
 
-        if(event.getTab() == ModCreativeModeTabs.DRONE_COMES_ALIVE_TAB){
+        if(event.getTab() == ModCreativeModeTabs.DRONE_COMES_ALIVE_TAB.get()){
             event.accept(ModItems.TITANIUM_ORE);
             event.accept(ModItems.TITANIUM_INGOT);
             event.accept(ModBlocks.TITANIUM_ORE_BLOCK);
