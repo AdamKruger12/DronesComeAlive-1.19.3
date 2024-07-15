@@ -1,9 +1,9 @@
 {
   "item.dronescomealivemod.titanium_ore": "Titanium Ore",
   "item.dronescomealivemod.titanium_ingot": "Titanium Ingot",
-
   "block.dronescomealivemod.titanium_ore_block": "Titanium Ore Block",
   "block.dronescomealivemod.titanium_block": "Titanium Block",
-
-  "creativemodetab.dronescomealive_tab" : "Drones Come Alive"
+  "creativemodetab.dronescomealive_tab": "Drones Come Alive",
+  "entity.dronescomealive.create_drone_entity": "Create Drone Entity",
+  "item.dronescomealive.create_drone_spawn_egg": "Spawn Example Entity"
 }

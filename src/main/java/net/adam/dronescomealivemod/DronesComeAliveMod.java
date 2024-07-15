@@ -18,61 +18,55 @@ import org.slf4j.Logger;
 
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(DronesComeAliveMod.MOD_ID)
-public class DronesComeAliveMod
-{
+public class DronesComeAliveMod {
     public static final String MOD_ID = "dronescomealivemod";//very important and should not change!
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public DronesComeAliveMod()
-    {
+    public DronesComeAliveMod() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         ModCreativeModeTabs.register(modEventBus);
-
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
-
-        modEventBus.addListener(this::commonSetup);
-        MinecraftForge.EVENT_BUS.register(this);
-
         EntityInit.EntityTypes.register(modEventBus);
 
+        modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::addCreative);
+
+        MinecraftForge.EVENT_BUS.register(this);
     }
 
-    private void commonSetup(final FMLCommonSetupEvent event)
-    {
+    private void commonSetup(final FMLCommonSetupEvent event) {
     }
 
-    private void addCreative(BuildCreativeModeTabContentsEvent event)
-    {
-        if(event.getTabKey() == CreativeModeTabs.SEARCH){
+    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.SEARCH) {
             event.accept(ModItems.TITANIUM_ORE);
             event.accept(ModItems.TITANIUM_INGOT);
             event.accept(ModBlocks.TITANIUM_ORE_BLOCK);
             event.accept(ModBlocks.TITANIUM_BLOCK);
+            event.accept(ModItems.CREATE_DRONE_SPAWN_TEST_EGG);
         }
 
-        if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
+        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(ModBlocks.TITANIUM_ORE_BLOCK);
             event.accept(ModBlocks.TITANIUM_BLOCK);
         }
 
-        if(event.getTab() == ModCreativeModeTabs.DRONE_COMES_ALIVE_TAB.get()){
+        if (event.getTab() == ModCreativeModeTabs.DRONE_COMES_ALIVE_TAB.get()) {
             event.accept(ModItems.TITANIUM_ORE);
             event.accept(ModItems.TITANIUM_INGOT);
             event.accept(ModBlocks.TITANIUM_ORE_BLOCK);
             event.accept(ModBlocks.TITANIUM_BLOCK);
+            event.accept(ModItems.CREATE_DRONE_SPAWN_TEST_EGG);
         }
     }
 
     // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
     @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static class ClientModEvents
-    {
+    public static class ClientModEvents {
         @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event)
-        {
+        public static void onClientSetup(FMLClientSetupEvent event) {
         }
     }
 }
