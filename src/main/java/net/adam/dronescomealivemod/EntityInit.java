@@ -14,10 +14,10 @@ import net.minecraftforge.registries.RegistryObject;
 public class EntityInit {
     public static final DeferredRegister<EntityType<?>> EntityTypes = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, DronesComeAliveMod.MOD_ID);
 
-    public static final RegistryObject<EntityType<CreateDroneEntity>> CREATE_DRONE_ENTITY = EntityTypes.register("create_drone_entity",
+    public static final RegistryObject<EntityType<CreateDroneEntity>> CREATE_DRONE_ENTITY = EntityTypes.register("creative_drone_entity",
             () -> EntityType.Builder.<CreateDroneEntity>of(CreateDroneEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F)
-                    .build("create_drone_entity"));
+                    .build("creative_drone_entity"));
 
     @SubscribeEvent
     public static void onRegisterAttributes(EntityAttributeCreationEvent event) {

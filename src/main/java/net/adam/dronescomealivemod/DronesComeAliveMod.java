@@ -45,7 +45,7 @@ public class DronesComeAliveMod {
             event.accept(ModItems.TITANIUM_INGOT);
             event.accept(ModBlocks.TITANIUM_ORE_BLOCK);
             event.accept(ModBlocks.TITANIUM_BLOCK);
-            event.accept(ModItems.CREATE_DRONE_SPAWN_TEST_EGG);
+            event.accept(ModItems.CREATIVE_DRONE_ITEM);
         }
 
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
@@ -58,7 +58,7 @@ public class DronesComeAliveMod {
             event.accept(ModItems.TITANIUM_INGOT);
             event.accept(ModBlocks.TITANIUM_ORE_BLOCK);
             event.accept(ModBlocks.TITANIUM_BLOCK);
-            event.accept(ModItems.CREATE_DRONE_SPAWN_TEST_EGG);
+            event.accept(ModItems.CREATIVE_DRONE_ITEM);
         }
     }
 

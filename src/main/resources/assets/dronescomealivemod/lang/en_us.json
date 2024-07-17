@@ -5,5 +5,5 @@
   "block.dronescomealivemod.titanium_block": "Titanium Block",
   "creativemodetab.dronescomealive_tab": "Drones Come Alive",
   "entity.dronescomealive.create_drone_entity": "Create Drone Entity",
-  "item.dronescomealive.create_drone_spawn_egg": "Spawn Example Entity"
+  "item.dronescomealivemod.drone_item": "Creative Drone"
 }
