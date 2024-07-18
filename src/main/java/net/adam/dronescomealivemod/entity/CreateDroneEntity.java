@@ -1,5 +1,6 @@
 package net.adam.dronescomealivemod.entity;
 
+import net.adam.dronescomealivemod.entity.ai.AttackHostileMobsGoal;
 import net.adam.dronescomealivemod.entity.ai.FollowPlayerGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -11,8 +12,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -44,8 +43,10 @@ public class CreateDroneEntity extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FollowPlayerGoal(this, 1.0D, 10.0F, 2.0F));
         this.goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
-        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        //this.goalSelector.addGoal(3, new AttackHostileMobsGoal(this, 50d, 1.0D));
+        this.goalSelector.addGoal(4, new AttackHostileMobsGoal(this, 50d, 10d));
+        //this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        // this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0D));
     }
 
     @Override
