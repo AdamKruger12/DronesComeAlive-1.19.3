@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "dronescomealivemod:block/landmark"
+    },
+    "facing=north": {
+      "model": "dronescomealivemod:block/landmark_wall"
+    },
+    "facing=east": {
+      "model": "dronescomealivemod:block/landmark_wall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dronescomealivemod:block/landmark_wall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dronescomealivemod:block/landmark_wall",
+      "y": 270
+    }
+  }
+}

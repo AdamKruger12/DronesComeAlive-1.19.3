@@ -1,6 +1,7 @@
 package net.adam.dronescomealivemod.entity.ai;
 
 import net.adam.dronescomealivemod.entity.CreateDroneEntity;
+import net.adam.dronescomealivemod.sound.ModSounds;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -55,7 +56,7 @@ public class AttackHostileMobsGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (--this.searchCooldown > 0) {
+        if (!this.drone.isCombatActive() || --this.searchCooldown > 0) {
             return false;
         }
         this.searchCooldown = TARGET_SEARCH_INTERVAL;
@@ -71,7 +72,8 @@ public class AttackHostileMobsGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return this.isInRange(this.target, this.nearestPlayer()) && this.ticksWithoutSight < MAX_TICKS_WITHOUT_SIGHT;
+        return this.drone.isCombatActive()
+                && this.isInRange(this.target, this.nearestPlayer()) && this.ticksWithoutSight < MAX_TICKS_WITHOUT_SIGHT;
     }
 
     @Override
@@ -142,6 +144,7 @@ public class AttackHostileMobsGoal extends Goal {
     private void fireLaser() {
         Vec3 start = this.drone.getEyePosition();
         Vec3 aimPoint = this.target.getBoundingBox().getCenter();
+        this.drone.playSound(ModSounds.LASER_FIRE.get(), 0.8F, 0.9F + this.drone.getRandom().nextFloat() * 0.2F);
         BlockHitResult blockHit = this.drone.level().clip(new ClipContext(start, aimPoint, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.drone));
         if (blockHit.getType() == HitResult.Type.MISS) {
             this.target.hurt(this.drone.damageSources().mobAttack(this.drone), CreateDroneEntity.LASER_DAMAGE);
@@ -153,7 +156,7 @@ public class AttackHostileMobsGoal extends Goal {
     }
 
     private Player nearestPlayer() {
-        return this.drone.level().getNearestPlayer(this.drone, CreateDroneEntity.FOLLOW_RANGE_BLOCKS);
+        return this.drone.findLeader(CreateDroneEntity.FOLLOW_RANGE_BLOCKS);
     }
 
     // Targets must be hostile and within attack range of the drone and of the player, so the drone doesn't wander off chasing mobs.

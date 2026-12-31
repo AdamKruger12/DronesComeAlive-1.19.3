@@ -3,8 +3,20 @@ package net.adam.dronescomealivemod.entity;
 import net.adam.dronescomealivemod.entity.ai.AttackHostileMobsGoal;
 import net.adam.dronescomealivemod.entity.ai.FollowPlayerGoal;
 import net.adam.dronescomealivemod.entity.ai.LookAtNearestPlayerGoal;
+import net.adam.dronescomealivemod.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -12,6 +24,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -56,13 +69,23 @@ public class CreateDroneEntity extends PathfinderMob {
     private static final EntityDataAccessor<Vector3f> DATA_BEAM_END = SynchedEntityData.defineId(CreateDroneEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Integer> DATA_BEAM_SHOT = SynchedEntityData.defineId(CreateDroneEntity.class, EntityDataSerializers.INT);
 
+    // Synced so clients can stop the rotors of a deactivated drone.
+    private static final EntityDataAccessor<Boolean> DATA_ACTIVE = SynchedEntityData.defineId(CreateDroneEntity.class, EntityDataSerializers.BOOLEAN);
+
+    // Two right-clicks on an active drone within this many ticks deactivate it.
+    private static final int DOUBLE_CLICK_TICKS = 20;
+
     private boolean steeredThisTick;
     private boolean idling;
     private int beamTicksLeft;
+    private DroneProgram program = DroneProgram.NONE;
+    @Nullable
+    private UUID ownerId;
+    private long lastClickTime = Long.MIN_VALUE;
 
     public CreateDroneEntity(EntityType<CreateDroneEntity> type, Level level) {
         super(type, level);
-        this.setNoGravity(true);
+        this.setNoGravity(false);
     }
 
     @Override
@@ -70,6 +93,118 @@ public class CreateDroneEntity extends PathfinderMob {
         super.defineSynchedData();
         this.entityData.define(DATA_BEAM_END, new Vector3f());
         this.entityData.define(DATA_BEAM_SHOT, 0);
+        this.entityData.define(DATA_ACTIVE, false);
+    }
+
+    /** True while the drone is switched on and flying; deactivated drones drop to the ground and can be picked up. */
+    public boolean isActive() {
+        return this.entityData.get(DATA_ACTIVE);
+    }
+
+    public void setActive(boolean active) {
+        this.entityData.set(DATA_ACTIVE, active);
+        this.setNoGravity(active);
+        if (!active) {
+            this.goalSelector.getRunningGoals().forEach(WrappedGoal::stop);
+            this.idling = false;
+            this.noPhysics = false;
+        }
+    }
+
+    public DroneProgram getProgram() {
+        return this.program;
+    }
+
+    public void setProgram(DroneProgram program) {
+        this.program = program;
+    }
+
+    /** Active and running the combat program: follows its owner and shoots hostile mobs. */
+    public boolean isCombatActive() {
+        return this.isActive() && this.program == DroneProgram.COMBAT;
+    }
+
+    public void setOwner(@Nullable UUID ownerId) {
+        this.ownerId = ownerId;
+    }
+
+    /** Unowned drones (e.g. summoned with a command) can be handled by anyone. */
+    public boolean canBeHandledBy(Player player) {
+        return this.ownerId == null || this.ownerId.equals(player.getUUID());
+    }
+
+    /** The player this drone follows and protects: its owner, or the nearest player if it has no owner. */
+    @Nullable
+    public Player findLeader(double range) {
+        if (this.ownerId == null) {
+            return this.level().getNearestPlayer(this, range);
+        }
+        Player owner = this.level().getPlayerByUUID(this.ownerId);
+        return owner != null && owner.distanceToSqr(this) <= range * range ? owner : null;
+    }
+
+    @Override
+    protected @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        if (this.level().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!this.canBeHandledBy(player)) {
+            player.displayClientMessage(Component.translatable("message.dronescomealivemod.drone_not_yours"), true);
+            return InteractionResult.CONSUME;
+        }
+        if (this.isActive()) {
+            long now = this.level().getGameTime();
+            if (now - this.lastClickTime <= DOUBLE_CLICK_TICKS) {
+                this.setActive(false);
+                this.lastClickTime = Long.MIN_VALUE;
+                this.playSound(SoundEvents.BEACON_DEACTIVATE, 0.6F, 1.6F);
+            } else {
+                this.lastClickTime = now;
+            }
+        } else {
+            this.pickUp(player);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    private void pickUp(Player player) {
+        ItemStack stack = new ItemStack(ModItems.CREATIVE_DRONE_ITEM.get());
+        this.program.writeTo(stack);
+        if (this.hasCustomName()) {
+            stack.setHoverName(this.getCustomName());
+        }
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
+        this.playSound(SoundEvents.ITEM_PICKUP, 0.5F, 1.0F);
+        this.discard();
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Active", this.isActive());
+        tag.putString("Program", this.program.serializedName());
+        if (this.ownerId != null) {
+            tag.putUUID("Owner", this.ownerId);
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.program = DroneProgram.byName(tag.getString("Program"));
+        this.ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        this.setActive(tag.getBoolean("Active"));
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        // Drones carry their owner's programming, so never despawn them.
+        return false;
     }
 
     /** Server side: shows a laser beam from the drone's eye to {@code end} on every client. */
@@ -130,7 +265,8 @@ public class CreateDroneEntity extends PathfinderMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return AttributeSupplier.builder()
+        // Start from the standard mob attributes: they include Forge's gravity attribute, needed when a deactivated drone falls.
+        return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 9999)//I want this drone to be indestructible
                 .add(Attributes.MOVEMENT_SPEED, 0.6)
                 .add(Attributes.FLYING_SPEED, 0.6)
@@ -186,6 +322,11 @@ public class CreateDroneEntity extends PathfinderMob {
 
     @Override
     public void travel(@NotNull Vec3 travelVector) {
+        if (!this.isActive()) {
+            // Switched off: fall and slide like any other mob.
+            super.travel(travelVector);
+            return;
+        }
         this.move(MoverType.SELF, this.getDeltaMovement());
         if (!this.steeredThisTick) {
             this.setDeltaMovement(this.getDeltaMovement().scale(IDLE_DRAG));

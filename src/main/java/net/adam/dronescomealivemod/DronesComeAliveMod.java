@@ -2,6 +2,9 @@ package net.adam.dronescomealivemod;
 
 import com.mojang.logging.LogUtils;
 import net.adam.dronescomealivemod.block.ModBlocks;
+import net.adam.dronescomealivemod.block.entity.ModBlockEntities;
+import net.adam.dronescomealivemod.menu.ModMenuTypes;
+import net.adam.dronescomealivemod.sound.ModSounds;
 import net.adam.dronescomealivemod.item.ModCreativeModeTabs;
 import net.adam.dronescomealivemod.item.ModItems;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -28,6 +31,9 @@ public class DronesComeAliveMod {
         ModCreativeModeTabs.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
+        ModMenuTypes.register(modEventBus);
+        ModSounds.register(modEventBus);
         EntityInit.EntityTypes.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
@@ -47,6 +53,8 @@ public class DronesComeAliveMod {
             event.accept(ModBlocks.TITANIUM_BLOCK);
             event.accept(ModItems.CREATIVE_DRONE_ITEM);
             event.accept(ModBlocks.DRONE_WORKBENCH);
+            event.accept(ModBlocks.DRONE_PROGRAMMING_BENCH);
+            event.accept(ModBlocks.LANDMARK);
         }
 
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
@@ -61,6 +69,8 @@ public class DronesComeAliveMod {
             event.accept(ModBlocks.TITANIUM_BLOCK);
             event.accept(ModItems.CREATIVE_DRONE_ITEM);
             event.accept(ModBlocks.DRONE_WORKBENCH);
+            event.accept(ModBlocks.DRONE_PROGRAMMING_BENCH);
+            event.accept(ModBlocks.LANDMARK);
         }
     }
 

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dronescomealivemod:block/drone_programming_bench"
+    },
+    "facing=east": {
+      "model": "dronescomealivemod:block/drone_programming_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dronescomealivemod:block/drone_programming_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dronescomealivemod:block/drone_programming_bench",
+      "y": 270
+    }
+  }
+}

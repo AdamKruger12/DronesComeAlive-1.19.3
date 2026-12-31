@@ -20,7 +20,7 @@ public class ModItems {
 
     // Register your CreativeDroneItem
     public static final RegistryObject<Item> CREATIVE_DRONE_ITEM = ITEMS.register("creative_drone_item",
-            () -> new CreativeDroneItem(new Item.Properties()));
+            () -> new CreativeDroneItem(new Item.Properties().stacksTo(1)));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

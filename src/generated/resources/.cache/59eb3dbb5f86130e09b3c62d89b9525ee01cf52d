@@ -1,4 +1,6 @@
-// 1.20	2026-12-31T19:25:30.66551014	Loot Tables
+// 1.20	2026-12-31T20:02:26.705279861	Loot Tables
+860178e3920da3dd25579d45fb52419829eb0bbb data/dronescomealivemod/loot_tables/blocks/drone_programming_bench.json
 ae40d58d97721bb321d766d80af811f96559f673 data/dronescomealivemod/loot_tables/blocks/drone_workbench.json
+dc927e8a6fdc71b85f361fddb173c5b4e9786599 data/dronescomealivemod/loot_tables/blocks/landmark.json
 df7a4f8ee135aaaa92ca37575bea2875316f5c23 data/dronescomealivemod/loot_tables/blocks/titanium_block.json
 d4c44173e0b93d9f2c5fda3644a051ba4dc853ad data/dronescomealivemod/loot_tables/blocks/titanium_ore_block.json

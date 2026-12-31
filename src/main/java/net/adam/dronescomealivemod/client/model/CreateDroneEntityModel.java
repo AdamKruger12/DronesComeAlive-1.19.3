@@ -285,7 +285,7 @@ public class CreateDroneEntityModel<T extends CreateDroneEntity> extends EntityM
 
     @Override
     public void setupAnim(CreateDroneEntity entity, float swing, float swingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.spinFans(ageInTicks);
+        this.spinFans(entity.isActive() ? ageInTicks : 0.0F);
     }
 
     public void spinFans(float ageInTicks) {

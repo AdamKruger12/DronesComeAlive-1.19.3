@@ -52,13 +52,17 @@ public class FollowPlayerGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        this.player = this.drone.level().getNearestPlayer(this.drone, this.maxFollowDistance);
+        if (!this.drone.isCombatActive()) {
+            return false;
+        }
+        this.player = this.drone.findLeader(this.maxFollowDistance);
         return this.player != null && !this.player.isSpectator();
     }
 
     @Override
     public boolean canContinueToUse() {
-        return this.player != null
+        return this.drone.isCombatActive()
+                && this.player != null
                 && this.player.isAlive()
                 && !this.player.isSpectator()
                 && this.drone.distanceToSqr(this.player) <= this.maxFollowDistance * this.maxFollowDistance;
