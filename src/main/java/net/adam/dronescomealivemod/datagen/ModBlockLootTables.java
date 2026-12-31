@@ -17,6 +17,7 @@ public class ModBlockLootTables extends BlockLootSubProvider {
     @Override
     protected void generate() {
         dropSelf(ModBlocks.TITANIUM_BLOCK.get());
+        dropSelf(ModBlocks.DRONE_WORKBENCH.get());
 
         add(ModBlocks.TITANIUM_ORE_BLOCK.get(), (block )-> createOreDrop(ModBlocks.TITANIUM_ORE_BLOCK.get(), ModItems.TITANIUM_ORE.get()));
         //TODO:add deeplslate and nether entries here

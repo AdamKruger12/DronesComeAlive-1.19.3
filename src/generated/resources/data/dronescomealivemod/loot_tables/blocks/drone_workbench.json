@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dronescomealivemod:drone_workbench"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "dronescomealivemod:blocks/drone_workbench"
+}

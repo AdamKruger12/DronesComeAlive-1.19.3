@@ -285,12 +285,11 @@ public class CreateDroneEntityModel<T extends CreateDroneEntity> extends EntityM
 
     @Override
     public void setupAnim(CreateDroneEntity entity, float swing, float swingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        this.spinFans(ageInTicks);
+    }
 
-        this.fansleft.zRot = (float) (Math.PI * 180);
-        // Calculate rotation based on ageInTicks
+    public void spinFans(float ageInTicks) {
         float rotationAngle = ageInTicks * 50;
-
-        // Apply rotation to the fans
         this.fansleft.zRot = (float) Math.toRadians(rotationAngle);
         this.fansright.zRot = (float) Math.toRadians(rotationAngle);
     }

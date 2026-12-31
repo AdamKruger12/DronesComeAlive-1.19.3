@@ -16,7 +16,8 @@ public class EntityInit {
 
     public static final RegistryObject<EntityType<CreateDroneEntity>> CREATE_DRONE_ENTITY = EntityTypes.register("creative_drone_entity",
             () -> EntityType.Builder.<CreateDroneEntity>of(CreateDroneEntity::new, MobCategory.CREATURE)
-                    .sized(0.6F, 1.95F)
+                    // Matches the visible model (about 0.15-0.75 blocks above the entity's feet), not a player-sized box.
+                    .sized(1.0F, 0.75F)
                     .build("creative_drone_entity"));
 
     @SubscribeEvent

@@ -1,6 +1,7 @@
 package net.adam.dronescomealivemod.block;
 
 import net.adam.dronescomealivemod.DronesComeAliveMod;
+import net.adam.dronescomealivemod.block.custom.DroneWorkbenchBlock;
 import net.adam.dronescomealivemod.item.ModItems;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
@@ -25,6 +26,10 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> TITANIUM_BLOCK = registerBlock("titanium_block",
             ()-> new Block(BlockBehaviour.Properties.copy(Blocks.STONE).strength(6f).requiresCorrectToolForDrops()));
+
+    public static final RegistryObject<Block> DRONE_WORKBENCH = registerBlock("drone_workbench",
+            () -> new DroneWorkbenchBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3f)
+                    .noOcclusion().lightLevel(state -> 7)));
 
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block){
         RegistryObject<T> toReturn =  BLOCKS.register(name, block);

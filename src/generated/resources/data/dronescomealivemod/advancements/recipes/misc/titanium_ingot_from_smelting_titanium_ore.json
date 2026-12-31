@@ -30,5 +30,6 @@
     "recipes": [
       "dronescomealivemod:titanium_ingot_from_smelting_titanium_ore"
     ]
-  }
+  },
+  "sends_telemetry_event": false
 }
