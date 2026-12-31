@@ -2,7 +2,10 @@ package net.adam.dronescomealivemod.block.entity;
 
 import net.adam.dronescomealivemod.block.custom.DroneHubBlock;
 import net.adam.dronescomealivemod.block.custom.HubModuleBlock;
+import net.adam.dronescomealivemod.block.custom.OverrideModuleBlock;
+import net.adam.dronescomealivemod.entity.CreateDroneEntity;
 import net.adam.dronescomealivemod.farm.FarmField;
+import net.adam.dronescomealivemod.mine.MineField;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -72,6 +75,13 @@ public class DroneHubBlockEntity extends BlockEntity {
     private FarmField.Plan farmPlan = FarmField.Plan.EMPTY;
     private boolean farmPlanStale = true;
     private long farmPlanTime;
+    // Mining: the layer the area's miners are digging, working from the top of the area down to bedrock. Not saved, so
+    // after a reload the miners start from the top again and also pick up anything placed in the pit since.
+    private int mineLayer = Integer.MAX_VALUE;
+    private List<BlockPos> mineTargets = List.of();
+    private boolean minePlanStale = true;
+    private long minePlanTime;
+    private double mineSafeHeight;
     /** Field block a drone is working on, so two drones never take the same job. Not saved: drones re-claim on load. */
     private final Map<BlockPos, TaskClaim> taskClaims = new HashMap<>();
 
@@ -151,6 +161,20 @@ public class DroneHubBlockEntity extends BlockEntity {
         return docks;
     }
 
+    /** True while a connected manual override module is switched on: every drone of the area must dock and unload. */
+    public boolean isRecalling() {
+        if (this.level == null) {
+            return false;
+        }
+        for (BlockPos module : this.modules) {
+            BlockState state = this.level.getBlockState(module);
+            if (state.getBlock() instanceof OverrideModuleBlock && state.getValue(OverrideModuleBlock.ENGAGED)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isDock(BlockPos dock) {
         return this.getDocks().contains(dock);
     }
@@ -178,6 +202,46 @@ public class DroneHubBlockEntity extends BlockEntity {
             this.farmPlanStale = false;
         }
         return this.farmPlan;
+    }
+
+    /** The blocks left to mine in the current layer of the area; empty once it has been dug out down to bedrock. */
+    public List<BlockPos> getMineTargets() {
+        if (this.level == null || this.areaMin == null || this.areaMax == null) {
+            return List.of();
+        }
+        long now = this.level.getGameTime();
+        if (this.minePlanStale || now - this.minePlanTime >= 20) {
+            this.mineTargets = this.scanMineLayers();
+            this.mineSafeHeight = MineField.safeHeight(this.level, this.areaMin, this.areaMax, this.worldPosition);
+            this.minePlanTime = now;
+            this.minePlanStale = false;
+        }
+        return this.mineTargets;
+    }
+
+    /** A height from which drones can fly over the pit's wall. */
+    public double getMineSafeHeight() {
+        this.getMineTargets();
+        return this.mineSafeHeight;
+    }
+
+    public void invalidateMinePlan() {
+        this.minePlanStale = true;
+    }
+
+    // Finds the highest layer (at or below the current one) with something left to mine.
+    private List<BlockPos> scanMineLayers() {
+        // Miners clear the whole column, so anything sticking up above a height landmark is mined too.
+        int top = this.level.getMaxBuildHeight() - 1;
+        this.mineLayer = Math.min(this.mineLayer, top);
+        for (int layers = 0; layers < 64 && this.mineLayer >= this.level.getMinBuildHeight(); layers++) {
+            List<BlockPos> found = MineField.scanLayer(this.level, this.areaMin, this.areaMax, this.mineLayer);
+            if (!found.isEmpty()) {
+                return found;
+            }
+            this.mineLayer--;
+        }
+        return List.of();
     }
 
     /** Forces a rescan on the next request, e.g. after a drone changed the field. */
@@ -277,7 +341,8 @@ public class DroneHubBlockEntity extends BlockEntity {
     // ---- Docking ------------------------------------------------------------------------------------------------
 
     /**
-     * Gives the drone a dock: the one it already holds, or the free dock closest to it.
+     * Gives the drone a dock: the one it already holds, or the free dock closest to it. A drone bringing cargo home may
+     * also take over a dock from a drone that has already unloaded and is just parked there.
      *
      * @return the dock's block position, or null if every dock is taken
      */
@@ -301,12 +366,33 @@ public class DroneHubBlockEntity extends BlockEntity {
                 }
             }
         }
+        if (best == null && drone instanceof CreateDroneEntity loaded && loaded.hasCargo(stack -> true)) {
+            for (BlockPos dock : docks) {
+                if (this.isParkedEmpty(this.dockClaims.get(dock))) {
+                    double distance = padPosition(dock).distanceToSqr(drone.position());
+                    if (distance < bestDistance) {
+                        best = dock;
+                        bestDistance = distance;
+                    }
+                }
+            }
+        }
         if (best != null) {
             this.dockClaims.values().remove(drone.getUUID());
             this.dockClaims.put(best, drone.getUUID());
             this.setChanged();
         }
         return best;
+    }
+
+    /** True if the drone still holds {@code dock}; a parked drone loses it when a loaded drone needs the pad. */
+    public boolean holdsDock(Entity drone, BlockPos dock) {
+        return drone.getUUID().equals(this.dockClaims.get(dock));
+    }
+
+    private boolean isParkedEmpty(@Nullable UUID id) {
+        return id != null && this.level instanceof ServerLevel server && server.getEntity(id) instanceof CreateDroneEntity parked
+                && parked.isDocked() && !parked.hasCargo(stack -> true);
     }
 
     public void release(Entity drone) {
@@ -418,6 +504,10 @@ public class DroneHubBlockEntity extends BlockEntity {
     }
 
     private void setArea(BlockPos min, BlockPos max, List<BlockPos> landmarks) {
+        if (!min.equals(this.areaMin) || !max.equals(this.areaMax)) {
+            this.mineLayer = Integer.MAX_VALUE;
+            this.minePlanStale = true;
+        }
         this.areaMin = min;
         this.areaMax = max;
         this.landmarks = List.copyOf(landmarks);

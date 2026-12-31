@@ -31,7 +31,7 @@ public class ModBlockEntities {
     public static final RegistryObject<BlockEntityType<HubModuleBlockEntity>> HUB_MODULE =
             BLOCK_ENTITY_TYPES.register("hub_module", () -> BlockEntityType.Builder
                     .of(HubModuleBlockEntity::new, ModBlocks.HUB_EXPORT_MODULE.get(), ModBlocks.HUB_IMPORT_MODULE.get(),
-                            ModBlocks.HUB_DOCK_MODULE.get()).build(null));
+                            ModBlocks.HUB_DOCK_MODULE.get(), ModBlocks.HUB_OVERRIDE_MODULE.get()).build(null));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITY_TYPES.register(eventBus);

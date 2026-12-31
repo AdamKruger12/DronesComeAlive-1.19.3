@@ -31,7 +31,7 @@ public class LookAtNearestPlayerGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!this.drone.isActive()) {
+        if (!this.drone.isCombatActive()) {
             return false;
         }
         this.player = this.drone.findLeader(this.range);
@@ -40,7 +40,7 @@ public class LookAtNearestPlayerGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return this.drone.isActive()
+        return this.drone.isCombatActive()
                 && this.player != null
                 && this.player.isAlive()
                 && !this.player.isSpectator()

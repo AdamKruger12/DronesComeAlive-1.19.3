@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "connected=false,engaged=false,facing=north": {
+      "model": "dronescomealivemod:block/hub_override_module"
+    },
+    "connected=false,engaged=false,facing=east": {
+      "model": "dronescomealivemod:block/hub_override_module",
+      "y": 90
+    },
+    "connected=false,engaged=false,facing=south": {
+      "model": "dronescomealivemod:block/hub_override_module",
+      "y": 180
+    },
+    "connected=false,engaged=false,facing=west": {
+      "model": "dronescomealivemod:block/hub_override_module",
+      "y": 270
+    },
+    "connected=false,engaged=true,facing=north": {
+      "model": "dronescomealivemod:block/hub_override_module_engaged"
+    },
+    "connected=false,engaged=true,facing=east": {
+      "model": "dronescomealivemod:block/hub_override_module_engaged",
+      "y": 90
+    },
+    "connected=false,engaged=true,facing=south": {
+      "model": "dronescomealivemod:block/hub_override_module_engaged",
+      "y": 180
+    },
+    "connected=false,engaged=true,facing=west": {
+      "model": "dronescomealivemod:block/hub_override_module_engaged",
+      "y": 270
+    },
+    "connected=true,engaged=false,facing=north": {
+      "model": "dronescomealivemod:block/hub_override_module_on"
+    },
+    "connected=true,engaged=false,facing=east": {
+      "model": "dronescomealivemod:block/hub_override_module_on",
+      "y": 90
+    },
+    "connected=true,engaged=false,facing=south": {
+      "model": "dronescomealivemod:block/hub_override_module_on",
+      "y": 180
+    },
+    "connected=true,engaged=false,facing=west": {
+      "model": "dronescomealivemod:block/hub_override_module_on",
+      "y": 270
+    },
+    "connected=true,engaged=true,facing=north": {
+      "model": "dronescomealivemod:block/hub_override_module_engaged"
+    },
+    "connected=true,engaged=true,facing=east": {
+      "model": "dronescomealivemod:block/hub_override_module_engaged",
+      "y": 90
+    },
+    "connected=true,engaged=true,facing=south": {
+      "model": "dronescomealivemod:block/hub_override_module_engaged",
+      "y": 180
+    },
+    "connected=true,engaged=true,facing=west": {
+      "model": "dronescomealivemod:block/hub_override_module_engaged",
+      "y": 270
+    }
+  }
+}

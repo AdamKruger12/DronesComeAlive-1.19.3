@@ -3,6 +3,7 @@ package net.adam.dronescomealivemod.block;
 import net.adam.dronescomealivemod.DronesComeAliveMod;
 import net.adam.dronescomealivemod.block.custom.DroneHubBlock;
 import net.adam.dronescomealivemod.block.custom.HubModuleBlock;
+import net.adam.dronescomealivemod.block.custom.OverrideModuleBlock;
 import net.adam.dronescomealivemod.block.custom.TransportPipeBlock;
 import net.adam.dronescomealivemod.block.custom.DroneProgrammingBenchBlock;
 import net.adam.dronescomealivemod.block.custom.DroneWorkbenchBlock;
@@ -54,6 +55,8 @@ public class ModBlocks {
             () -> new HubModuleBlock(HubModuleBlock.ModuleType.IMPORT, moduleProperties()));
     public static final RegistryObject<Block> HUB_DOCK_MODULE = registerBlock("hub_dock_module",
             () -> new HubModuleBlock(HubModuleBlock.ModuleType.DOCK, moduleProperties()));
+    public static final RegistryObject<Block> HUB_OVERRIDE_MODULE = registerBlock("hub_override_module",
+            () -> new OverrideModuleBlock(moduleProperties()));
 
     public static final RegistryObject<Block> TRANSPORT_PIPE = registerBlock("transport_pipe",
             () -> new TransportPipeBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).strength(0.3f).noOcclusion()

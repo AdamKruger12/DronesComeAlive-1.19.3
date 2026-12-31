@@ -28,6 +28,9 @@ public class DockAtHubGoal extends Goal {
     private static final double WAIT_HEIGHT = 2.5D;
     private static final double WAIT_SIDE_OFFSET = 1.8D;
     private static final int SEARCH_INTERVAL_TICKS = 40;
+    private static final int STUCK_CHECK_TICKS = 20;
+    private static final double STUCK_DISTANCE = 0.1D;
+    private static final int PHASE_THROUGH_TICKS = 40;
 
     private enum Phase { APPROACH, DESCEND, DOCKED, WAITING }
 
@@ -39,6 +42,9 @@ public class DockAtHubGoal extends Goal {
     @Nullable
     private BlockPos dock;
     private int searchCooldown;
+    private Vec3 lastProgressPos = Vec3.ZERO;
+    private int stuckCheckTicks;
+    private int phaseThroughTicks;
 
     public DockAtHubGoal(CreateDroneEntity drone) {
         this.drone = drone;
@@ -69,6 +75,8 @@ public class DockAtHubGoal extends Goal {
     public void start() {
         this.phase = Phase.APPROACH;
         this.dock = null;
+        this.stuckCheckTicks = 0;
+        this.phaseThroughTicks = 0;
     }
 
     @Override
@@ -92,8 +100,8 @@ public class DockAtHubGoal extends Goal {
         if (this.hub == null) {
             return;
         }
-        if (this.dock != null && !this.hub.isDock(this.dock)) {
-            // Our dock module was removed: take off and find another dock.
+        if (this.dock != null && (!this.hub.isDock(this.dock) || !this.hub.holdsDock(this.drone, this.dock))) {
+            // Our dock module was removed, or a drone with cargo needed the pad: take off and find another dock.
             this.dock = null;
             this.phase = Phase.APPROACH;
             this.drone.setDocked(false);
@@ -115,7 +123,7 @@ public class DockAtHubGoal extends Goal {
         switch (this.phase) {
             case WAITING -> this.hold();
             case APPROACH -> {
-                this.drone.noPhysics = false;
+                this.drone.noPhysics = this.isStuck(above);
                 this.drone.flyTowards(above, CRUISE_SPEED);
                 this.lookAhead(above);
                 if (this.drone.position().distanceTo(above) < 0.25D) {
@@ -149,7 +157,8 @@ public class DockAtHubGoal extends Goal {
 
     /** Hover beside the hub, bobbing gently and watching the dock, until it is free. */
     private void hold() {
-        this.drone.noPhysics = false;
+        // Still inside the pad's collision box after giving up the dock: pass through it on the way out.
+        this.drone.noPhysics = !this.drone.level().noCollision(this.drone, this.drone.getBoundingBox());
         Direction facing = this.hub.getBlockState().getValue(DroneHubBlock.FACING);
         Vec3 side = Vec3.atLowerCornerOf(facing.getClockWise().getNormal());
         double bob = Mth.sin((this.drone.tickCount + this.drone.getId() * 13) * 0.08F) * 0.15D;
@@ -180,5 +189,25 @@ public class DockAtHubGoal extends Goal {
         Vec3 eye = this.drone.getEyePosition();
         Vec3 front = eye.add(Vec3.atLowerCornerOf(facing.getNormal()).scale(4.0D));
         this.drone.getLookControl().setLookAt(front.x, eye.y, front.z, 4.0F, 4.0F);
+    }
+
+    /**
+     * A drone can snag on a block edge (e.g. leaves overhanging the hub) and hang there with nothing steering it free.
+     * If it makes no progress towards {@code destination} for a second, let it pass through blocks for a moment.
+     */
+    private boolean isStuck(Vec3 destination) {
+        if (++this.stuckCheckTicks >= STUCK_CHECK_TICKS) {
+            this.stuckCheckTicks = 0;
+            Vec3 now = this.drone.position();
+            if (now.distanceTo(destination) > 0.3D && now.distanceTo(this.lastProgressPos) < STUCK_DISTANCE) {
+                this.phaseThroughTicks = PHASE_THROUGH_TICKS;
+            }
+            this.lastProgressPos = now;
+        }
+        if (this.phaseThroughTicks > 0) {
+            this.phaseThroughTicks--;
+            return true;
+        }
+        return false;
     }
 }

@@ -4,6 +4,7 @@ import net.adam.dronescomealivemod.item.SurveyTabletItem;
 import net.adam.dronescomealivemod.entity.ai.AttackHostileMobsGoal;
 import net.adam.dronescomealivemod.entity.ai.DockAtHubGoal;
 import net.adam.dronescomealivemod.entity.ai.FarmGoal;
+import net.adam.dronescomealivemod.entity.ai.MineGoal;
 import net.adam.dronescomealivemod.block.entity.DroneHubBlockEntity;
 import net.adam.dronescomealivemod.farm.FarmField;
 import net.minecraft.nbt.ListTag;
@@ -467,6 +468,8 @@ public class CreateDroneEntity extends PathfinderMob {
         this.goalSelector.addGoal(2, new DockAtHubGoal(this));
         // Harvester drones farm their area, ahead of docking: they only head home to fetch seeds, unload, or rest.
         this.goalSelector.addGoal(1, new FarmGoal(this));
+        // Miner drones dig out their area from the top down to bedrock, then head home to unload.
+        this.goalSelector.addGoal(1, new MineGoal(this));
         this.goalSelector.addGoal(3, new LookAtNearestPlayerGoal(this, FOLLOW_RANGE_BLOCKS));
     }
 

@@ -47,10 +47,12 @@ public class HubModuleBlock extends BaseEntityBlock {
         /** Pulls items from inventories on its front pipe into the hub's storage. */
         IMPORT,
         /** An extra landing pad, so more drones can dock at once. */
-        DOCK;
+        DOCK,
+        /** A lever that recalls every drone of the area to dock and unload. */
+        OVERRIDE;
 
         public boolean hasPipeSocket() {
-            return this != DOCK;
+            return this == EXPORT || this == IMPORT;
         }
     }
 

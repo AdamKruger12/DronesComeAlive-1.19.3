@@ -10,8 +10,8 @@ import org.jetbrains.annotations.Nullable;
 public enum DroneProgram {
     NONE(false),
     COLLECTOR(false),
-    HARVESTER(false),
-    MINER(false),
+    HARVESTER(true),
+    MINER(true),
     COMBAT(true),
     SENTRY(false);
 

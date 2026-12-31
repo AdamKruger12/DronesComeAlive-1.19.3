@@ -80,7 +80,7 @@ public class FarmGoal extends Goal {
         }
         this.checkCooldown = CHECK_INTERVAL_TICKS;
         this.hub = DroneHubBlockEntity.findFor(this.drone.level(), this.drone.getWorkArea(), this.drone.position());
-        if (this.hub == null) {
+        if (this.hub == null || this.hub.isRecalling()) {
             return false;
         }
         this.task = this.pickTask();
@@ -89,7 +89,8 @@ public class FarmGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return this.isFarmer() && this.task != null && this.hub != null && !this.hub.isRemoved() && this.hub.isOnline();
+        return this.isFarmer() && this.task != null && this.hub != null && !this.hub.isRemoved() && this.hub.isOnline()
+                && !this.hub.isRecalling();
     }
 
     @Override

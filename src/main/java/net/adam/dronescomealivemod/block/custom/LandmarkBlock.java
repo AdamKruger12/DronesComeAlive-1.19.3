@@ -143,7 +143,7 @@ public class LandmarkBlock extends BaseEntityBlock {
     }
 
     /**
-     * Links the area that the landmark at {@code pos} belongs to (replacing any areas its landmarks were part of) and
+     * Links the area that the landmark at {@code pos} belongs to, using only landmarks that aren't already linked, and
      * returns the clicked landmark, which then draws the outline; null if the landmarks don't form an area.
      */
     @Nullable
@@ -158,7 +158,7 @@ public class LandmarkBlock extends BaseEntityBlock {
         // Three landmarks in an L are enough; a fourth on the opposite corner is optional.
         List<BlockPos> landmarks = new ArrayList<>(List.of(corner, alongX, alongZ));
         BlockPos oppositeCorner = new BlockPos(alongX.getX(), corner.getY(), alongZ.getZ());
-        if (isLandmark(level, oppositeCorner)) {
+        if (isFreeLandmark(level, oppositeCorner)) {
             landmarks.add(oppositeCorner);
         }
         // Height is optional: a landmark straight above or below any corner sets it.
@@ -179,11 +179,6 @@ public class LandmarkBlock extends BaseEntityBlock {
         BlockPos min = new BlockPos(Math.min(corner.getX(), alongX.getX()), minY, Math.min(corner.getZ(), alongZ.getZ()));
         BlockPos max = new BlockPos(Math.max(corner.getX(), alongX.getX()), maxY, Math.max(corner.getZ(), alongZ.getZ()));
 
-        for (BlockPos landmarkPos : landmarks) {
-            if (level.getBlockEntity(landmarkPos) instanceof LandmarkBlockEntity other && other.isLinked()) {
-                unlinkArea(level, other);
-            }
-        }
         for (BlockPos landmarkPos : landmarks) {
             if (level.getBlockEntity(landmarkPos) instanceof LandmarkBlockEntity other) {
                 other.link(min, max, landmarks, landmarkPos.equals(pos));
@@ -232,14 +227,14 @@ public class LandmarkBlock extends BaseEntityBlock {
         return null;
     }
 
-    /** The nearest landmark in a straight line from {@code from} along {@code axis}, in either direction. */
+    /** The nearest unlinked landmark in a straight line from {@code from} along {@code axis}, in either direction. */
     @Nullable
     private static BlockPos findLandmarkAlong(Level level, BlockPos from, Direction.Axis axis) {
         Direction positive = Direction.get(Direction.AxisDirection.POSITIVE, axis);
         for (int distance = 1; distance <= MAX_LINK_DISTANCE; distance++) {
             for (int sign : new int[]{1, -1}) {
                 BlockPos candidate = from.relative(positive, sign * distance);
-                if (isLandmark(level, candidate)) {
+                if (isFreeLandmark(level, candidate)) {
                     return candidate;
                 }
             }
@@ -247,8 +242,10 @@ public class LandmarkBlock extends BaseEntityBlock {
         return null;
     }
 
-    private static boolean isLandmark(Level level, BlockPos pos) {
-        return level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof LandmarkBlock;
+    /** Landmarks already part of a linked area are left alone, so a neighbouring area can't steal them. */
+    private static boolean isFreeLandmark(Level level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof LandmarkBlock
+                && !(level.getBlockEntity(pos) instanceof LandmarkBlockEntity landmark && landmark.isLinked());
     }
 
     @Override

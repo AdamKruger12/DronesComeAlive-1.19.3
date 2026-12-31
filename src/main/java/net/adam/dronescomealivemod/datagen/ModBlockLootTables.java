@@ -24,6 +24,7 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         dropSelf(ModBlocks.HUB_EXPORT_MODULE.get());
         dropSelf(ModBlocks.HUB_IMPORT_MODULE.get());
         dropSelf(ModBlocks.HUB_DOCK_MODULE.get());
+        dropSelf(ModBlocks.HUB_OVERRIDE_MODULE.get());
         dropSelf(ModBlocks.TRANSPORT_PIPE.get());
 
         add(ModBlocks.TITANIUM_ORE_BLOCK.get(), (block )-> createOreDrop(ModBlocks.TITANIUM_ORE_BLOCK.get(), ModItems.TITANIUM_ORE.get()));
