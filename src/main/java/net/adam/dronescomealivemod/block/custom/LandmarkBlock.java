@@ -129,10 +129,28 @@ public class LandmarkBlock extends BaseEntityBlock {
             return InteractionResult.CONSUME;
         }
 
-        BlockPos corner = findCorner(level, pos);
-        if (corner == null) {
+        LandmarkBlockEntity linked = linkArea(level, pos);
+        if (linked == null) {
             player.displayClientMessage(Component.translatable("message.dronescomealivemod.landmark_missing", MAX_LINK_DISTANCE), true);
             return InteractionResult.CONSUME;
+        }
+        BlockPos min = linked.getAreaMin();
+        BlockPos max = linked.getAreaMax();
+        player.displayClientMessage(Component.translatable("message.dronescomealivemod.landmark_linked",
+                max.getX() - min.getX() + 1, max.getY() - min.getY() + 1, max.getZ() - min.getZ() + 1), true);
+        level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.5F, 1.8F);
+        return InteractionResult.CONSUME;
+    }
+
+    /**
+     * Links the area that the landmark at {@code pos} belongs to (replacing any areas its landmarks were part of) and
+     * returns the clicked landmark, which then draws the outline; null if the landmarks don't form an area.
+     */
+    @Nullable
+    public static LandmarkBlockEntity linkArea(Level level, BlockPos pos) {
+        BlockPos corner = findCorner(level, pos);
+        if (corner == null) {
+            return null;
         }
         BlockPos alongX = findLandmarkAlong(level, corner, Direction.Axis.X);
         BlockPos alongZ = findLandmarkAlong(level, corner, Direction.Axis.Z);
@@ -153,8 +171,7 @@ public class LandmarkBlock extends BaseEntityBlock {
             }
         }
         if (!landmarks.contains(pos)) {
-            player.displayClientMessage(Component.translatable("message.dronescomealivemod.landmark_missing", MAX_LINK_DISTANCE), true);
-            return InteractionResult.CONSUME;
+            return null;
         }
 
         int minY = heightMarker != null ? Math.min(corner.getY(), heightMarker.getY()) : corner.getY();
@@ -172,10 +189,7 @@ public class LandmarkBlock extends BaseEntityBlock {
                 other.link(min, max, landmarks, landmarkPos.equals(pos));
             }
         }
-        player.displayClientMessage(Component.translatable("message.dronescomealivemod.landmark_linked",
-                max.getX() - min.getX() + 1, max.getY() - min.getY() + 1, max.getZ() - min.getZ() + 1), true);
-        level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.5F, 1.8F);
-        return InteractionResult.CONSUME;
+        return level.getBlockEntity(pos) instanceof LandmarkBlockEntity clicked ? clicked : null;
     }
 
     @Override

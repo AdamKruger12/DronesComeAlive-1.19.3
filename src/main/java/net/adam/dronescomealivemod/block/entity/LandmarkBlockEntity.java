@@ -27,6 +27,9 @@ public class LandmarkBlockEntity extends BlockEntity {
     private BlockPos areaMax;
     private List<BlockPos> linked = List.of();
     private boolean drawsArea;
+    /** The Drone Hub powering this landmark's area, if any. A powered area is drawn as a blue hologram. */
+    @Nullable
+    private BlockPos hubPos;
 
     public LandmarkBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.LANDMARK.get(), pos, state);
@@ -39,6 +42,22 @@ public class LandmarkBlockEntity extends BlockEntity {
     /** Positions of all landmarks in this landmark's area, including itself. */
     public List<BlockPos> getLinked() {
         return this.linked;
+    }
+
+    public boolean isPowered() {
+        return this.hubPos != null;
+    }
+
+    @Nullable
+    public BlockPos getHub() {
+        return this.hubPos;
+    }
+
+    public void setHub(@Nullable BlockPos hub) {
+        if (!java.util.Objects.equals(hub, this.hubPos)) {
+            this.hubPos = hub;
+            this.changed();
+        }
     }
 
     public boolean drawsArea() {
@@ -67,6 +86,7 @@ public class LandmarkBlockEntity extends BlockEntity {
         this.areaMax = max;
         this.linked = List.copyOf(linked);
         this.drawsArea = drawsArea;
+        this.hubPos = null;
         this.changed();
     }
 
@@ -75,6 +95,7 @@ public class LandmarkBlockEntity extends BlockEntity {
         this.areaMax = null;
         this.linked = List.of();
         this.drawsArea = false;
+        this.hubPos = null;
         this.changed();
     }
 
@@ -92,6 +113,7 @@ public class LandmarkBlockEntity extends BlockEntity {
         this.areaMax = tag.contains("AreaMax") ? BlockPos.of(tag.getLong("AreaMax")) : null;
         this.linked = new ArrayList<>(Arrays.stream(tag.getLongArray("Linked")).mapToObj(BlockPos::of).toList());
         this.drawsArea = tag.getBoolean("DrawsArea");
+        this.hubPos = tag.contains("Hub") ? BlockPos.of(tag.getLong("Hub")) : null;
     }
 
     @Override
@@ -104,6 +126,9 @@ public class LandmarkBlockEntity extends BlockEntity {
         // Always written so the update packet is never empty and clients also hear about unlinking.
         tag.putLongArray("Linked", this.linked.stream().mapToLong(BlockPos::asLong).toArray());
         tag.putBoolean("DrawsArea", this.drawsArea);
+        if (this.hubPos != null) {
+            tag.putLong("Hub", this.hubPos.asLong());
+        }
     }
 
     @Override

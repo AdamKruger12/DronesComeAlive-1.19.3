@@ -80,14 +80,10 @@ public class DroneProgrammingBenchBlock extends BaseEntityBlock {
             return InteractionResult.CONSUME;
         }
 
-        if (!bench.hasDrone()) {
-            ItemStack held = player.getItemInHand(hand);
-            if (held.getItem() instanceof CreativeDroneItem) {
-                bench.insertDrone(held.split(1));
-                level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.6F, 1.2F);
-            } else {
-                player.displayClientMessage(Component.translatable("message.dronescomealivemod.bench_needs_drone"), true);
-            }
+        ItemStack held = player.getItemInHand(hand);
+        if (!bench.hasDrone() && held.getItem() instanceof CreativeDroneItem) {
+            bench.insertDrone(held.split(1));
+            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.6F, 1.2F);
             return InteractionResult.CONSUME;
         }
 
@@ -99,8 +95,11 @@ public class DroneProgrammingBenchBlock extends BaseEntityBlock {
     @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, @NotNull Level level, @NotNull BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DroneProgrammingBenchBlockEntity bench && bench.hasDrone()) {
-            Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, bench.takeDrone());
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DroneProgrammingBenchBlockEntity bench) {
+            if (bench.hasDrone()) {
+                Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, bench.takeDrone());
+            }
+            Containers.dropContents(level, pos, bench.getTabletContainer());
         }
         super.onRemove(state, level, pos, newState, isMoving);
     }

@@ -55,6 +55,12 @@ public class DronesComeAliveMod {
             event.accept(ModBlocks.DRONE_WORKBENCH);
             event.accept(ModBlocks.DRONE_PROGRAMMING_BENCH);
             event.accept(ModBlocks.LANDMARK);
+            event.accept(ModBlocks.DRONE_HUB);
+            event.accept(ModBlocks.HUB_DOCK_MODULE);
+            event.accept(ModBlocks.HUB_EXPORT_MODULE);
+            event.accept(ModBlocks.HUB_IMPORT_MODULE);
+            event.accept(ModBlocks.TRANSPORT_PIPE);
+            event.accept(ModItems.SURVEY_TABLET);
         }
 
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
@@ -71,6 +77,12 @@ public class DronesComeAliveMod {
             event.accept(ModBlocks.DRONE_WORKBENCH);
             event.accept(ModBlocks.DRONE_PROGRAMMING_BENCH);
             event.accept(ModBlocks.LANDMARK);
+            event.accept(ModBlocks.DRONE_HUB);
+            event.accept(ModBlocks.HUB_DOCK_MODULE);
+            event.accept(ModBlocks.HUB_EXPORT_MODULE);
+            event.accept(ModBlocks.HUB_IMPORT_MODULE);
+            event.accept(ModBlocks.TRANSPORT_PIPE);
+            event.accept(ModItems.SURVEY_TABLET);
         }
     }
 

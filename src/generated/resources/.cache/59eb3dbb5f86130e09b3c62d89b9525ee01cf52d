@@ -1,6 +1,11 @@
-// 1.20	2026-12-31T20:02:26.705279861	Loot Tables
+// 1.20	2026-12-31T21:03:42.458408718	Loot Tables
+6828395bf9c67af4f916935fc9c8628d9698d5d1 data/dronescomealivemod/loot_tables/blocks/drone_hub.json
 860178e3920da3dd25579d45fb52419829eb0bbb data/dronescomealivemod/loot_tables/blocks/drone_programming_bench.json
 ae40d58d97721bb321d766d80af811f96559f673 data/dronescomealivemod/loot_tables/blocks/drone_workbench.json
+8bb0f9b496e107d85760cbfa3b044b1c3ef6d677 data/dronescomealivemod/loot_tables/blocks/hub_dock_module.json
+94d8b031ff1de7de5e07ad0a5647d1967845024c data/dronescomealivemod/loot_tables/blocks/hub_export_module.json
+6373255d8feac3292234d7b6902ae03829502c21 data/dronescomealivemod/loot_tables/blocks/hub_import_module.json
 dc927e8a6fdc71b85f361fddb173c5b4e9786599 data/dronescomealivemod/loot_tables/blocks/landmark.json
 df7a4f8ee135aaaa92ca37575bea2875316f5c23 data/dronescomealivemod/loot_tables/blocks/titanium_block.json
 d4c44173e0b93d9f2c5fda3644a051ba4dc853ad data/dronescomealivemod/loot_tables/blocks/titanium_ore_block.json
+fcb200322c7b2994e80bf5f0d8396f4d39bffc42 data/dronescomealivemod/loot_tables/blocks/transport_pipe.json

@@ -76,6 +76,7 @@ public class CreativeDroneItem extends Item {
             drone.setYHeadRot(yaw);
             drone.setOwner(player != null ? player.getUUID() : null);
             drone.setProgram(program);
+            drone.setWorkArea(DroneProgram.workAreaFrom(stack));
             // Unprogrammed drones stay switched off on the ground until they've been programmed at a bench.
             drone.setActive(program != DroneProgram.NONE);
             if (stack.hasCustomHoverName()) {
@@ -102,5 +103,14 @@ public class CreativeDroneItem extends Item {
         tooltip.add(program == DroneProgram.NONE
                 ? Component.translatable("tooltip.dronescomealivemod.unprogrammed").withStyle(ChatFormatting.GRAY)
                 : Component.translatable("tooltip.dronescomealivemod.program", program.displayName()).withStyle(ChatFormatting.AQUA));
+        var area = DroneProgram.workAreaFrom(stack);
+        if (area != null) {
+            tooltip.add(Component.translatable("tooltip.dronescomealivemod.survey_size", area.width(), area.height(), area.depth())
+                    .withStyle(ChatFormatting.YELLOW));
+            tooltip.add(Component.translatable("tooltip.dronescomealivemod.survey_from",
+                    area.min().getX(), area.min().getY(), area.min().getZ()).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.dronescomealivemod.survey_to",
+                    area.max().getX(), area.max().getY(), area.max().getZ()).withStyle(ChatFormatting.GRAY));
+        }
     }
 }

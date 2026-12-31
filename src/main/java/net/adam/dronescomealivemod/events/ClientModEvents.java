@@ -8,6 +8,7 @@ import net.adam.dronescomealivemod.client.renderer.LandmarkRenderer;
 import net.adam.dronescomealivemod.client.screen.DroneProgrammingScreen;
 import net.adam.dronescomealivemod.menu.ModMenuTypes;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.adam.dronescomealivemod.client.screen.ModuleFilterScreen;
 import net.adam.dronescomealivemod.client.model.CreateDroneEntityModel;
 import net.adam.dronescomealivemod.client.renderer.CreateDroneEntityRenderer;
 import net.minecraftforge.api.distmarker.Dist;
@@ -28,7 +29,10 @@ public class ClientModEvents {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(ModMenuTypes.DRONE_PROGRAMMING.get(), DroneProgrammingScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(ModMenuTypes.DRONE_PROGRAMMING.get(), DroneProgrammingScreen::new);
+            MenuScreens.register(ModMenuTypes.MODULE_FILTER.get(), ModuleFilterScreen::new);
+        });
     }
 
     @SubscribeEvent

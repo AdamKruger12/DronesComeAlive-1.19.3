@@ -22,6 +22,9 @@ public class ModItems {
     public static final RegistryObject<Item> CREATIVE_DRONE_ITEM = ITEMS.register("creative_drone_item",
             () -> new CreativeDroneItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> SURVEY_TABLET = ITEMS.register("survey_tablet",
+            () -> new SurveyTabletItem(new Item.Properties().stacksTo(1)));
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

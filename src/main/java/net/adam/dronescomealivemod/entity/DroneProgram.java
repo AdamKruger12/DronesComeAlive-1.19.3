@@ -1,8 +1,10 @@
 package net.adam.dronescomealivemod.entity;
 
+import net.adam.dronescomealivemod.item.SurveyTabletItem.SurveyArea;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /** Behaviours a drone can be programmed with at the Drone Programming Bench. */
 public enum DroneProgram {
@@ -17,6 +19,7 @@ public enum DroneProgram {
     public static final DroneProgram[] SELECTABLE = {COLLECTOR, HARVESTER, MINER, COMBAT, SENTRY};
 
     private static final String ITEM_TAG = "DroneProgram";
+    private static final String WORK_AREA_TAG = "WorkArea";
 
     private final boolean implemented;
 
@@ -27,6 +30,24 @@ public enum DroneProgram {
     /** False for programs that can be selected but whose behaviour isn't built yet (the drone just hovers). */
     public boolean isImplemented() {
         return this.implemented;
+    }
+
+    /** Programs that work inside an area scanned with a Survey Tablet. */
+    public boolean usesWorkArea() {
+        return this == HARVESTER || this == MINER;
+    }
+
+    @Nullable
+    public static SurveyArea workAreaFrom(ItemStack stack) {
+        return SurveyArea.fromTag(stack.getTagElement(WORK_AREA_TAG));
+    }
+
+    public static void writeWorkArea(ItemStack stack, @Nullable SurveyArea area) {
+        if (area == null) {
+            stack.removeTagKey(WORK_AREA_TAG);
+        } else {
+            stack.addTagElement(WORK_AREA_TAG, area.toTag());
+        }
     }
 
     public Component displayName() {

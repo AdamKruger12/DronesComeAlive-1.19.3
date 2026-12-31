@@ -1,6 +1,13 @@
 package net.adam.dronescomealivemod.entity;
 
+import net.adam.dronescomealivemod.item.SurveyTabletItem;
 import net.adam.dronescomealivemod.entity.ai.AttackHostileMobsGoal;
+import net.adam.dronescomealivemod.entity.ai.DockAtHubGoal;
+import net.adam.dronescomealivemod.entity.ai.FarmGoal;
+import net.adam.dronescomealivemod.block.entity.DroneHubBlockEntity;
+import net.adam.dronescomealivemod.farm.FarmField;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.adam.dronescomealivemod.entity.ai.FollowPlayerGoal;
 import net.adam.dronescomealivemod.entity.ai.LookAtNearestPlayerGoal;
 import net.adam.dronescomealivemod.item.ModItems;
@@ -16,7 +23,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -36,6 +46,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.entity.Entity;
 import org.joml.Vector3f;
 
 public class CreateDroneEntity extends PathfinderMob {
@@ -71,6 +82,10 @@ public class CreateDroneEntity extends PathfinderMob {
 
     // Synced so clients can stop the rotors of a deactivated drone.
     private static final EntityDataAccessor<Boolean> DATA_ACTIVE = SynchedEntityData.defineId(CreateDroneEntity.class, EntityDataSerializers.BOOLEAN);
+    // Synced so clients stop the rotors while the drone rests on a hub's dock.
+    private static final EntityDataAccessor<Boolean> DATA_DOCKED = SynchedEntityData.defineId(CreateDroneEntity.class, EntityDataSerializers.BOOLEAN);
+    // The item shown hanging under the drone: seeds while planting, the last harvested crop, and so on.
+    private static final EntityDataAccessor<ItemStack> DATA_CARRIED = SynchedEntityData.defineId(CreateDroneEntity.class, EntityDataSerializers.ITEM_STACK);
 
     // Two right-clicks on an active drone within this many ticks deactivate it.
     private static final int DOUBLE_CLICK_TICKS = 20;
@@ -79,9 +94,17 @@ public class CreateDroneEntity extends PathfinderMob {
     private boolean idling;
     private int beamTicksLeft;
     private DroneProgram program = DroneProgram.NONE;
+    // Area scanned with a Survey Tablet for the Miner/Harvester programs; not used by any behaviour yet.
+    @Nullable
+    private SurveyTabletItem.SurveyArea workArea;
     @Nullable
     private UUID ownerId;
-    private long lastClickTime = Long.MIN_VALUE;
+    private long lastClickTime = -1000L;
+    /** Creative drones carry an unlimited amount; stacks are kept at their normal size so they save correctly. */
+    private final List<ItemStack> cargo = new ArrayList<>();
+    // The one kind of farm job a harvester is out doing; it flies home and unloads before switching to another.
+    @Nullable
+    private FarmField.TaskType farmTrip;
 
     public CreateDroneEntity(EntityType<CreateDroneEntity> type, Level level) {
         super(type, level);
@@ -94,6 +117,8 @@ public class CreateDroneEntity extends PathfinderMob {
         this.entityData.define(DATA_BEAM_END, new Vector3f());
         this.entityData.define(DATA_BEAM_SHOT, 0);
         this.entityData.define(DATA_ACTIVE, false);
+        this.entityData.define(DATA_DOCKED, false);
+        this.entityData.define(DATA_CARRIED, ItemStack.EMPTY);
     }
 
     /** True while the drone is switched on and flying; deactivated drones drop to the ground and can be picked up. */
@@ -109,6 +134,134 @@ public class CreateDroneEntity extends PathfinderMob {
             this.idling = false;
             this.noPhysics = false;
         }
+    }
+
+    /** True while the drone sits on a Drone Hub's docking pad. */
+    public boolean isDocked() {
+        return this.entityData.get(DATA_DOCKED);
+    }
+
+    public void setDocked(boolean docked) {
+        this.entityData.set(DATA_DOCKED, docked);
+    }
+
+    // ---- Cargo ------------------------------------------------------------------------------------------------
+
+    public ItemStack getCarriedDisplay() {
+        return this.entityData.get(DATA_CARRIED);
+    }
+
+    private void showCarried(ItemStack stack) {
+        this.entityData.set(DATA_CARRIED, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+    }
+
+    /** Stores items in the drone's (unlimited) cargo and shows them hanging under it. */
+    public void addCargo(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        this.showCarried(stack);
+        ItemStack rest = stack.copy();
+        for (ItemStack held : this.cargo) {
+            if (ItemStack.isSameItemSameTags(held, rest) && held.getCount() < held.getMaxStackSize()) {
+                int moved = Math.min(rest.getCount(), held.getMaxStackSize() - held.getCount());
+                held.grow(moved);
+                rest.shrink(moved);
+                if (rest.isEmpty()) {
+                    return;
+                }
+            }
+        }
+        while (!rest.isEmpty()) {
+            this.cargo.add(rest.split(rest.getMaxStackSize()));
+        }
+    }
+
+    public boolean hasCargo(Predicate<ItemStack> filter) {
+        return this.cargo.stream().anyMatch(filter);
+    }
+
+    /** Takes one item matching the filter out of the cargo, or returns an empty stack. */
+    public ItemStack takeOneCargo(Predicate<ItemStack> filter) {
+        for (int i = 0; i < this.cargo.size(); i++) {
+            ItemStack held = this.cargo.get(i);
+            if (filter.test(held)) {
+                ItemStack one = held.split(1);
+                if (held.isEmpty()) {
+                    this.cargo.remove(i);
+                }
+                this.refreshCarried();
+                return one;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Shows the first cargo item matching the filter under the drone, e.g. the seeds it's about to plant. */
+    public void showCargo(Predicate<ItemStack> filter) {
+        this.cargo.stream().filter(filter).findFirst().ifPresent(this::showCarried);
+    }
+
+    @Nullable
+    public FarmField.TaskType getFarmTrip() {
+        return this.farmTrip;
+    }
+
+    public void setFarmTrip(@Nullable FarmField.TaskType trip) {
+        this.farmTrip = trip;
+    }
+
+    /** Unloads cargo matching the filter into the hub's storage; whatever doesn't fit stays on board. */
+    public void unloadInto(DroneHubBlockEntity hub, Predicate<ItemStack> filter) {
+        for (int i = this.cargo.size() - 1; i >= 0; i--) {
+            ItemStack held = this.cargo.get(i);
+            if (filter.test(held)) {
+                ItemStack remainder = hub.deposit(held);
+                if (remainder.isEmpty()) {
+                    this.cargo.remove(i);
+                } else {
+                    this.cargo.set(i, remainder);
+                }
+            }
+        }
+        this.refreshCarried();
+    }
+
+    private void refreshCarried() {
+        ItemStack shown = this.getCarriedDisplay();
+        if (shown.isEmpty() || !this.hasCargo(held -> ItemStack.isSameItemSameTags(held, shown))) {
+            this.showCarried(this.cargo.isEmpty() ? ItemStack.EMPTY : this.cargo.get(this.cargo.size() - 1));
+        }
+    }
+
+    /** Called every so often while resting on a hub's dock: stores everything the drone carries, ending its trip. */
+    public void serviceAtHub(DroneHubBlockEntity hub) {
+        this.unloadInto(hub, held -> true);
+        if (!this.hasCargo(held -> true)) {
+            this.farmTrip = null;
+        }
+        // If the grid is full the load stays on board, and the next visit tries again.
+    }
+
+    /** Loads a stack of seeds from the hub's grid for a planting trip. Returns false if there were none. */
+    public boolean loadSeeds(DroneHubBlockEntity hub) {
+        ItemStack seeds = hub.takeSeeds();
+        if (seeds.isEmpty()) {
+            return false;
+        }
+        this.addCargo(seeds);
+        this.farmTrip = FarmField.TaskType.PLANT;
+        this.playSound(SoundEvents.ITEM_PICKUP, 0.4F, 1.4F);
+        return true;
+    }
+
+    @Nullable
+    public SurveyTabletItem.SurveyArea getWorkArea() {
+        return this.workArea;
+    }
+
+    public void setWorkArea(@Nullable SurveyTabletItem.SurveyArea workArea) {
+        this.workArea = workArea;
     }
 
     public DroneProgram getProgram() {
@@ -159,7 +312,7 @@ public class CreateDroneEntity extends PathfinderMob {
             long now = this.level().getGameTime();
             if (now - this.lastClickTime <= DOUBLE_CLICK_TICKS) {
                 this.setActive(false);
-                this.lastClickTime = Long.MIN_VALUE;
+                this.lastClickTime = -1000L;
                 this.playSound(SoundEvents.BEACON_DEACTIVATE, 0.6F, 1.6F);
             } else {
                 this.lastClickTime = now;
@@ -173,12 +326,19 @@ public class CreateDroneEntity extends PathfinderMob {
     private void pickUp(Player player) {
         ItemStack stack = new ItemStack(ModItems.CREATIVE_DRONE_ITEM.get());
         this.program.writeTo(stack);
+        DroneProgram.writeWorkArea(stack, this.workArea);
         if (this.hasCustomName()) {
             stack.setHoverName(this.getCustomName());
         }
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
+        for (ItemStack held : this.cargo) {
+            if (!player.getInventory().add(held)) {
+                player.drop(held, false);
+            }
+        }
+        this.cargo.clear();
         this.playSound(SoundEvents.ITEM_PICKUP, 0.5F, 1.0F);
         this.discard();
     }
@@ -188,16 +348,33 @@ public class CreateDroneEntity extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Active", this.isActive());
         tag.putString("Program", this.program.serializedName());
+        if (this.workArea != null) {
+            tag.put("WorkArea", this.workArea.toTag());
+        }
         if (this.ownerId != null) {
             tag.putUUID("Owner", this.ownerId);
         }
+        ListTag cargoTag = new ListTag();
+        for (ItemStack held : this.cargo) {
+            cargoTag.add(held.save(new CompoundTag()));
+        }
+        tag.put("Cargo", cargoTag);
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.program = DroneProgram.byName(tag.getString("Program"));
+        this.workArea = SurveyTabletItem.SurveyArea.fromTag(tag.getCompound("WorkArea"));
         this.ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        this.cargo.clear();
+        for (Tag entry : tag.getList("Cargo", Tag.TAG_COMPOUND)) {
+            ItemStack held = ItemStack.of((CompoundTag) entry);
+            if (!held.isEmpty()) {
+                this.cargo.add(held);
+            }
+        }
+        this.refreshCarried();
         this.setActive(tag.getBoolean("Active"));
     }
 
@@ -273,11 +450,23 @@ public class CreateDroneEntity extends PathfinderMob {
                 .add(Attributes.FOLLOW_RANGE, 5);
     }
 
+    // Drones fly around each other instead of shoving; bumping made them jam up when working side by side.
+    @Override
+    protected void doPush(@NotNull Entity entity) {
+        if (!(entity instanceof CreateDroneEntity)) {
+            super.doPush(entity);
+        }
+    }
+
     @Override
     protected void registerGoals() {
         // Lower number = higher priority. Attacking (MOVE + LOOK) interrupts following (MOVE) and looking at the player (LOOK).
         this.goalSelector.addGoal(1, new AttackHostileMobsGoal(this, ATTACK_RANGE_BLOCKS, MIN_ATTACK_DISTANCE_BLOCKS, ATTACK_INTERVAL_TICKS));
         this.goalSelector.addGoal(2, new FollowPlayerGoal(this, FOLLOW_RANGE_BLOCKS));
+        // Miner/Harvester drones head for the Drone Hub powering their work area and dock there.
+        this.goalSelector.addGoal(2, new DockAtHubGoal(this));
+        // Harvester drones farm their area, ahead of docking: they only head home to fetch seeds, unload, or rest.
+        this.goalSelector.addGoal(1, new FarmGoal(this));
         this.goalSelector.addGoal(3, new LookAtNearestPlayerGoal(this, FOLLOW_RANGE_BLOCKS));
     }
 

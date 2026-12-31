@@ -14,6 +14,9 @@ public class ModMenuTypes {
     public static final RegistryObject<MenuType<DroneProgrammingMenu>> DRONE_PROGRAMMING =
             MENUS.register("drone_programming", () -> IForgeMenuType.create(DroneProgrammingMenu::new));
 
+    public static final RegistryObject<MenuType<ModuleFilterMenu>> MODULE_FILTER =
+            MENUS.register("module_filter", () -> IForgeMenuType.create(ModuleFilterMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

@@ -1,6 +1,9 @@
 package net.adam.dronescomealivemod.block;
 
 import net.adam.dronescomealivemod.DronesComeAliveMod;
+import net.adam.dronescomealivemod.block.custom.DroneHubBlock;
+import net.adam.dronescomealivemod.block.custom.HubModuleBlock;
+import net.adam.dronescomealivemod.block.custom.TransportPipeBlock;
 import net.adam.dronescomealivemod.block.custom.DroneProgrammingBenchBlock;
 import net.adam.dronescomealivemod.block.custom.DroneWorkbenchBlock;
 import net.adam.dronescomealivemod.block.custom.LandmarkBlock;
@@ -40,6 +43,26 @@ public class ModBlocks {
     public static final RegistryObject<Block> LANDMARK = registerBlock("landmark",
             () -> new LandmarkBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).instabreak().noCollission()
                     .noOcclusion().lightLevel(state -> 10)));
+
+    public static final RegistryObject<Block> DRONE_HUB = registerBlock("drone_hub",
+            () -> new DroneHubBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3f)
+                    .noOcclusion().lightLevel(state -> state.getValue(DroneHubBlock.ACTIVE) ? 7 : 2)));
+
+    public static final RegistryObject<Block> HUB_EXPORT_MODULE = registerBlock("hub_export_module",
+            () -> new HubModuleBlock(HubModuleBlock.ModuleType.EXPORT, moduleProperties()));
+    public static final RegistryObject<Block> HUB_IMPORT_MODULE = registerBlock("hub_import_module",
+            () -> new HubModuleBlock(HubModuleBlock.ModuleType.IMPORT, moduleProperties()));
+    public static final RegistryObject<Block> HUB_DOCK_MODULE = registerBlock("hub_dock_module",
+            () -> new HubModuleBlock(HubModuleBlock.ModuleType.DOCK, moduleProperties()));
+
+    public static final RegistryObject<Block> TRANSPORT_PIPE = registerBlock("transport_pipe",
+            () -> new TransportPipeBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).strength(0.3f).noOcclusion()
+                    .lightLevel(state -> 4)));
+
+    private static BlockBehaviour.Properties moduleProperties() {
+        return BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3f).noOcclusion()
+                .lightLevel(state -> state.getValue(HubModuleBlock.CONNECTED) ? 6 : 1);
+    }
 
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block){
         RegistryObject<T> toReturn =  BLOCKS.register(name, block);

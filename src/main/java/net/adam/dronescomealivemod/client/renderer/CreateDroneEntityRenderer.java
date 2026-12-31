@@ -10,6 +10,12 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
@@ -27,8 +33,28 @@ public class CreateDroneEntityRenderer extends MobRenderer<CreateDroneEntity, Cr
     // How far in front of the drone's centre the beam starts (its nose).
     private static final double MUZZLE_FORWARD_OFFSET = 0.6D;
 
+    private final ItemRenderer itemRenderer;
+
     public CreateDroneEntityRenderer(EntityRendererProvider.Context context) {
         super(context, new CreateDroneEntityModel<>(context.bakeLayer(CreateDroneEntityModel.LAYER_LOCATION)), 0.5f);
+        this.itemRenderer = context.getItemRenderer();
+    }
+
+    // The item the drone carries dangles just under its belly, swaying gently.
+    private void renderCarried(CreateDroneEntity drone, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+        ItemStack carried = drone.getCarriedDisplay();
+        if (carried.isEmpty()) {
+            return;
+        }
+        float time = drone.tickCount + partialTick;
+        poseStack.pushPose();
+        poseStack.translate(0.0D, 0.02D + Mth.sin(time * 0.1F) * 0.015D, 0.0D);
+        poseStack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partialTick, drone.yBodyRotO, drone.yBodyRot)));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(time * 0.08F) * 6.0F));
+        poseStack.scale(0.5F, 0.5F, 0.5F);
+        this.itemRenderer.renderStatic(carried, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffers,
+                drone.level(), drone.getId());
+        poseStack.popPose();
     }
 
     @Override
@@ -40,6 +66,7 @@ public class CreateDroneEntityRenderer extends MobRenderer<CreateDroneEntity, Cr
     public void render(@NotNull CreateDroneEntity drone, float entityYaw, float partialTick, @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffers, int packedLight) {
         super.render(drone, entityYaw, partialTick, poseStack, buffers, packedLight);
+        this.renderCarried(drone, partialTick, poseStack, buffers, packedLight);
 
         float strength = drone.getBeamStrength(partialTick);
         if (strength <= 0.0F) {
