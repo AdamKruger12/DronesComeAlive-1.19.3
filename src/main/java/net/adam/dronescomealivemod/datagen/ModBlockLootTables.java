@@ -26,6 +26,11 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         dropSelf(ModBlocks.HUB_DOCK_MODULE.get());
         dropSelf(ModBlocks.HUB_OVERRIDE_MODULE.get());
         dropSelf(ModBlocks.TRANSPORT_PIPE.get());
+        dropSelf(ModBlocks.REDSTONE_GENERATOR.get());
+        dropSelf(ModBlocks.REDSTONE_BATTERY.get());
+        dropSelf(ModBlocks.REDSTONE_CRUSHER.get());
+        dropSelf(ModBlocks.REDSTONE_FURNACE.get());
+        dropSelf(ModBlocks.COPPER_WIRE.get());
 
         add(ModBlocks.TITANIUM_ORE_BLOCK.get(), (block )-> createOreDrop(ModBlocks.TITANIUM_ORE_BLOCK.get(), ModItems.TITANIUM_ORE.get()));
         //TODO:add deeplslate and nether entries here

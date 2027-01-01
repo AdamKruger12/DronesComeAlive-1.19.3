@@ -8,6 +8,11 @@ import net.adam.dronescomealivemod.block.custom.TransportPipeBlock;
 import net.adam.dronescomealivemod.block.custom.DroneProgrammingBenchBlock;
 import net.adam.dronescomealivemod.block.custom.DroneWorkbenchBlock;
 import net.adam.dronescomealivemod.block.custom.LandmarkBlock;
+import net.adam.dronescomealivemod.block.custom.RedstoneGeneratorBlock;
+import net.adam.dronescomealivemod.block.custom.RedstoneBatteryBlock;
+import net.adam.dronescomealivemod.block.custom.CopperWireBlock;
+import net.adam.dronescomealivemod.block.custom.RedstoneCrusherBlock;
+import net.adam.dronescomealivemod.block.custom.RedstoneFurnaceBlock;
 import net.adam.dronescomealivemod.item.ModItems;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
@@ -15,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -48,6 +54,21 @@ public class ModBlocks {
     public static final RegistryObject<Block> DRONE_HUB = registerBlock("drone_hub",
             () -> new DroneHubBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3f)
                     .noOcclusion().lightLevel(state -> state.getValue(DroneHubBlock.ACTIVE) ? 7 : 2)));
+
+    public static final RegistryObject<Block> REDSTONE_GENERATOR = registerBlock("redstone_generator",
+            () -> new RedstoneGeneratorBlock(BlockBehaviour.Properties.copy(Blocks.FURNACE).strength(3f)
+                    .noOcclusion().lightLevel(state -> state.getValue(RedstoneGeneratorBlock.ACTIVE) ? 8 : 0)));
+    public static final RegistryObject<Block> REDSTONE_BATTERY = registerBlock("redstone_battery",
+            () -> new RedstoneBatteryBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(3f).noOcclusion()));
+    public static final RegistryObject<Block> REDSTONE_CRUSHER = registerBlock("redstone_crusher",
+            () -> new RedstoneCrusherBlock(BlockBehaviour.Properties.copy(Blocks.FURNACE).strength(3f).noOcclusion()
+                    .lightLevel(state -> state.getValue(RedstoneCrusherBlock.ACTIVE) ? 5 : 0)));
+    public static final RegistryObject<Block> REDSTONE_FURNACE = registerBlock("redstone_furnace",
+            () -> new RedstoneFurnaceBlock(BlockBehaviour.Properties.copy(Blocks.FURNACE).strength(3f).noOcclusion()
+                    .lightLevel(state -> state.getValue(RedstoneFurnaceBlock.ACTIVE) ? 8 : 0)));
+    public static final RegistryObject<Block> COPPER_WIRE = BLOCKS.register("copper_wire",
+            () -> new CopperWireBlock(BlockBehaviour.Properties.of().strength(0.3f).sound(SoundType.COPPER)
+                    .noOcclusion()));
 
     public static final RegistryObject<Block> HUB_EXPORT_MODULE = registerBlock("hub_export_module",
             () -> new HubModuleBlock(HubModuleBlock.ModuleType.EXPORT, moduleProperties()));

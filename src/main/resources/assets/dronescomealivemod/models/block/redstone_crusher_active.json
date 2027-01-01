@@ -1,0 +1,6 @@
+{
+  "parent": "dronescomealivemod:block/redstone_crusher",
+  "textures": {
+    "redstone": "minecraft:block/redstone_lamp_on"
+  }
+}

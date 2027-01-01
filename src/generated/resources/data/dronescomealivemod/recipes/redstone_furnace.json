@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["WRW", "WFW", "WRW"],
+  "key": {
+    "W": { "tag": "minecraft:planks" },
+    "R": { "item": "minecraft:redstone" },
+    "F": { "item": "minecraft:furnace" }
+  },
+  "result": { "item": "dronescomealivemod:redstone_furnace" }
+}

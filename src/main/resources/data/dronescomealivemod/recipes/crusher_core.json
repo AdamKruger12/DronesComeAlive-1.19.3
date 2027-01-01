@@ -1,0 +1,12 @@
+{
+  "type": "dronescomealivemod:crusher_crafting",
+  "category": "misc",
+  "pattern": ["WHW", "WRW", "WSW"],
+  "key": {
+    "W": { "tag": "minecraft:planks" },
+    "H": { "item": "dronescomealivemod:engineering_hammer" },
+    "R": { "item": "minecraft:redstone" },
+    "S": { "item": "minecraft:cobblestone_slab" }
+  },
+  "result": { "item": "dronescomealivemod:crusher_core" }
+}

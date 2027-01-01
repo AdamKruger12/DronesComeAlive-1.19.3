@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "N N",
+    " S ",
+    "S S"
+  ],
+  "result": {
+    "item": "dronescomealivemod:engineering_scissors"
+  },
+  "show_notification": true
+}

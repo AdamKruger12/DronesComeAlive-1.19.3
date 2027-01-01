@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads a landmark area as a quarry. Miners dig out the whole area, including the blocks under the marker lines, one
- * layer at a time from the top of the world down to bedrock. Only the blocks holding up the landmarks are left standing.
+ * Reads a landmark area as a quarry. Miners clear the interior down to bedrock and the marker lines at and above
+ * their height, leaving the columns beneath the marker lines intact.
  */
 public final class MineField {
     private MineField() {
@@ -29,7 +29,12 @@ public final class MineField {
      * blocks a landmark is standing on or mounted against (so the markers stay put), and marker-line blocks holding back
      * water or lava outside the area (they stay as a dam so the pit can't flood).
      */
-    public static boolean isMinable(Level level, BlockPos pos, BlockPos areaMin, BlockPos areaMax) {
+    public static boolean isMinable(Level level, BlockPos pos, BlockPos areaMin, BlockPos areaMax, int markerY) {
+        boolean onBorder = pos.getX() == areaMin.getX() || pos.getX() == areaMax.getX()
+                || pos.getZ() == areaMin.getZ() || pos.getZ() == areaMax.getZ();
+        if (onBorder && pos.getY() < markerY) {
+            return false;
+        }
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) {
             return false;
@@ -70,12 +75,12 @@ public final class MineField {
     }
 
     /** The blocks still to mine in one layer of the area, marker lines included. */
-    public static List<BlockPos> scanLayer(Level level, BlockPos areaMin, BlockPos areaMax, int y) {
+    public static List<BlockPos> scanLayer(Level level, BlockPos areaMin, BlockPos areaMax, int y, int markerY) {
         List<BlockPos> found = new ArrayList<>();
         for (int x = areaMin.getX(); x <= areaMax.getX(); x++) {
             for (int z = areaMin.getZ(); z <= areaMax.getZ(); z++) {
                 BlockPos pos = new BlockPos(x, y, z);
-                if (isMinable(level, pos, areaMin, areaMax)) {
+                if (isMinable(level, pos, areaMin, areaMax, markerY)) {
                     found.add(pos);
                 }
             }

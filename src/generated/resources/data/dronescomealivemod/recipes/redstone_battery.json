@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:cobblestone"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "CWC",
+    "WRW",
+    "CWC"
+  ],
+  "result": {
+    "item": "dronescomealivemod:redstone_battery"
+  },
+  "show_notification": true
+}

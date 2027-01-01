@@ -6,6 +6,8 @@ import net.adam.dronescomealivemod.item.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -26,6 +28,38 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
         oreSmelting(consumer, List.of(ModItems.TITANIUM_ORE.get()), RecipeCategory.MISC,ModItems.TITANIUM_INGOT.get(),0.7f,200, "titanium_ingot");
 
         nineBlockStorageRecipes(consumer, RecipeCategory.BUILDING_BLOCKS, ModItems.TITANIUM_INGOT.get(),RecipeCategory.MISC, ModBlocks.TITANIUM_BLOCK.get());
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.ENGINEERING_HAMMER.get())
+                .define('I', Items.IRON_INGOT).define('S', Items.STICK)
+                .pattern("I  ").pattern(" S ").pattern("  S")
+                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(consumer);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.ENGINEERING_SCISSORS.get())
+                .define('N', Items.IRON_NUGGET).define('S', Items.STICK)
+                .pattern("N N").pattern(" S ").pattern("S S")
+                .unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.COPPER_SHEET.get())
+                .requires(ModItems.ENGINEERING_HAMMER.get()).requires(Items.COPPER_INGOT)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.COPPER_WIRE.get(), 4)
+                .requires(ModItems.ENGINEERING_SCISSORS.get()).requires(ModItems.COPPER_SHEET.get())
+                .unlockedBy("has_copper_sheet", has(ModItems.COPPER_SHEET.get())).save(consumer);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.COPPER_COIL.get())
+                .define('W', ModItems.COPPER_WIRE.get()).define('R', Items.REDSTONE).define('I', Items.IRON_INGOT)
+                .pattern("WIW").pattern("WRW").pattern("WIW")
+                .unlockedBy("has_copper_wire", has(ModItems.COPPER_WIRE.get())).save(consumer);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.REDSTONE_GENERATOR.get())
+                .define('W', ItemTags.PLANKS).define('C', Items.COBBLESTONE)
+                .define('O', ModItems.COPPER_COIL.get()).define('R', Items.REDSTONE)
+                .pattern("WCW").pattern("ORO").pattern("WCW")
+                .unlockedBy("has_copper_coil", has(ModItems.COPPER_COIL.get())).save(consumer);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.REDSTONE_BATTERY.get())
+                .define('W', ItemTags.PLANKS).define('C', Items.COBBLESTONE).define('R', Items.REDSTONE)
+                .pattern("CWC").pattern("WRW").pattern("CWC")
+                .unlockedBy("has_redstone", has(Items.REDSTONE)).save(consumer);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.REDSTONE_FURNACE.get())
+                .define('W', ItemTags.PLANKS).define('F', Items.FURNACE).define('R', Items.REDSTONE)
+                .pattern("WRW").pattern("WFW").pattern("WRW")
+                .unlockedBy("has_furnace", has(Items.FURNACE)).save(consumer);
     }
 
     //this is shit, but shouldnt need to be done again

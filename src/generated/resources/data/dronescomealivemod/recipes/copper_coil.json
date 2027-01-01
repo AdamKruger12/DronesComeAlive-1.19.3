@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "item": "dronescomealivemod:copper_wire"
+    }
+  },
+  "pattern": [
+    "WIW",
+    "WRW",
+    "WIW"
+  ],
+  "result": {
+    "item": "dronescomealivemod:copper_coil"
+  },
+  "show_notification": true
+}

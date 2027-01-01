@@ -22,8 +22,8 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Miner drones dig out their hub's whole area (marker lines included) one layer at a time, from the top down to bedrock. Creative
- * drones carry everything they mine, so a drone keeps digging until the whole area is done, then climbs out of the pit
+ * Miner drones clear their hub's area one layer at a time down to bedrock, preserving the columns below the marker lines.
+ * Creative drones carry everything they mine, so a drone keeps digging until the whole area is done, then climbs out of the pit
  * and lets {@link DockAtHubGoal} take it home, where it unloads into the hub.
  * <p>
  * Outside the pit drones fly at a safe height over its wall and then drop straight down into it; inside the pit, which
@@ -137,7 +137,8 @@ public class MineGoal extends Goal {
         // The pit is open above the layer being dug, but bedrock bumps and the odd leftover can still be in the way.
         this.drone.noPhysics = inPit || this.isStuck();
         if (this.target != null && (!this.hub.isOnline()
-                || !MineField.isMinable(this.drone.level(), this.target, this.hub.getAreaMin(), this.hub.getAreaMax()))) {
+                || !MineField.isMinable(this.drone.level(), this.target, this.hub.getAreaMin(), this.hub.getAreaMax(),
+                        this.hub.getMineMarkerY()))) {
             this.nextTarget(); // Someone else (or a falling block, or flowing water) got there first.
         }
         if (this.target == null) {

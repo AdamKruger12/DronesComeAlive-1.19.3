@@ -7,6 +7,7 @@ import net.adam.dronescomealivemod.menu.ModMenuTypes;
 import net.adam.dronescomealivemod.sound.ModSounds;
 import net.adam.dronescomealivemod.item.ModCreativeModeTabs;
 import net.adam.dronescomealivemod.item.ModItems;
+import net.adam.dronescomealivemod.item.ModRecipes;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -30,6 +31,7 @@ public class DronesComeAliveMod {
 
         ModCreativeModeTabs.register(modEventBus);
         ModItems.register(modEventBus);
+        ModRecipes.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenuTypes.register(modEventBus);
@@ -62,6 +64,20 @@ public class DronesComeAliveMod {
             event.accept(ModBlocks.HUB_OVERRIDE_MODULE);
             event.accept(ModBlocks.TRANSPORT_PIPE);
             event.accept(ModItems.SURVEY_TABLET);
+            event.accept(ModItems.ENGINEERING_HAMMER);
+            event.accept(ModItems.ENGINEERING_SCISSORS);
+            event.accept(ModItems.COPPER_SHEET);
+            event.accept(ModItems.COPPER_WIRE);
+            event.accept(ModItems.COPPER_COIL);
+            event.accept(ModBlocks.REDSTONE_GENERATOR);
+            event.accept(ModBlocks.REDSTONE_BATTERY);
+            event.accept(ModBlocks.REDSTONE_CRUSHER);
+            event.accept(ModBlocks.REDSTONE_FURNACE);
+            event.accept(ModItems.CRUSHER_CORE);
+            event.accept(ModItems.COPPER_DUST);
+            event.accept(ModItems.IRON_DUST);
+            event.accept(ModItems.GOLD_DUST);
+            event.accept(ModItems.TITANIUM_DUST);
         }
 
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
@@ -84,6 +100,20 @@ public class DronesComeAliveMod {
             event.accept(ModBlocks.HUB_IMPORT_MODULE);
             event.accept(ModBlocks.HUB_OVERRIDE_MODULE);
             event.accept(ModBlocks.TRANSPORT_PIPE);
+            event.accept(ModItems.ENGINEERING_HAMMER);
+            event.accept(ModItems.ENGINEERING_SCISSORS);
+            event.accept(ModItems.COPPER_SHEET);
+            event.accept(ModItems.COPPER_WIRE);
+            event.accept(ModItems.COPPER_COIL);
+            event.accept(ModBlocks.REDSTONE_GENERATOR);
+            event.accept(ModBlocks.REDSTONE_BATTERY);
+            event.accept(ModBlocks.REDSTONE_CRUSHER);
+            event.accept(ModBlocks.REDSTONE_FURNACE);
+            event.accept(ModItems.CRUSHER_CORE);
+            event.accept(ModItems.COPPER_DUST);
+            event.accept(ModItems.IRON_DUST);
+            event.accept(ModItems.GOLD_DUST);
+            event.accept(ModItems.TITANIUM_DUST);
             event.accept(ModItems.SURVEY_TABLET);
         }
     }

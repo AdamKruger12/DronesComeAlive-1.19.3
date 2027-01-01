@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dronescomealivemod:engineering_scissors"
+    },
+    {
+      "item": "dronescomealivemod:copper_sheet"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "dronescomealivemod:copper_wire"
+  }
+}

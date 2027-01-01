@@ -1,0 +1,39 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/spruce_planks",
+    "wood": "minecraft:block/stripped_spruce_log",
+    "side": "dronescomealivemod:block/redstone_generator_side",
+    "front": "minecraft:block/furnace_front",
+    "top": "minecraft:block/furnace_top",
+    "copper": "minecraft:block/cut_copper",
+    "redstone": "minecraft:block/redstone_block"
+  },
+  "elements": [
+    { "from": [1,1,1], "to": [15,15,15], "faces": {
+      "north":{"texture":"#front"}, "south":{"texture":"#side"},
+      "east":{"texture":"#side"}, "west":{"texture":"#side"},
+      "up":{"texture":"#top"}, "down":{"texture":"#top"} } },
+    { "from": [0,0,0], "to": [2,16,2], "faces": {
+      "north":{"texture":"#wood"}, "south":{"texture":"#wood"}, "east":{"texture":"#wood"},
+      "west":{"texture":"#wood"}, "up":{"texture":"#copper"}, "down":{"texture":"#wood"} } },
+    { "from": [14,0,0], "to": [16,16,2], "faces": {
+      "north":{"texture":"#wood"}, "south":{"texture":"#wood"}, "east":{"texture":"#wood"},
+      "west":{"texture":"#wood"}, "up":{"texture":"#copper"}, "down":{"texture":"#wood"} } },
+    { "from": [0,0,14], "to": [2,16,16], "faces": {
+      "north":{"texture":"#wood"}, "south":{"texture":"#wood"}, "east":{"texture":"#wood"},
+      "west":{"texture":"#wood"}, "up":{"texture":"#copper"}, "down":{"texture":"#wood"} } },
+    { "from": [14,0,14], "to": [16,16,16], "faces": {
+      "north":{"texture":"#wood"}, "south":{"texture":"#wood"}, "east":{"texture":"#wood"},
+      "west":{"texture":"#wood"}, "up":{"texture":"#copper"}, "down":{"texture":"#wood"} } },
+    { "from": [3,14,0.5], "to": [13,15,1], "faces": {
+      "north":{"texture":"#redstone"}, "up":{"texture":"#copper"}, "down":{"texture":"#copper"} } },
+    { "from": [5,5,15], "to": [11,11,16], "faces": {
+      "south":{"texture":"#copper"}, "east":{"texture":"#copper"}, "west":{"texture":"#copper"},
+      "up":{"texture":"#copper"}, "down":{"texture":"#copper"} } },
+    { "from": [5,0,5], "to": [11,1,11], "faces": {
+      "down":{"texture":"#copper"}, "north":{"texture":"#copper"}, "south":{"texture":"#copper"},
+      "east":{"texture":"#copper"}, "west":{"texture":"#copper"} } }
+  ],
+  "display": { "gui": { "rotation": [30, 225, 0], "scale": [0.6, 0.6, 0.6] } }
+}

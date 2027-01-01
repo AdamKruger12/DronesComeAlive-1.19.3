@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["dronescomealivemod:engineering_hammer"] }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "dronescomealivemod:crusher_core" }
+    }
+  },
+  "requirements": [["has_hammer", "has_the_recipe"]],
+  "rewards": { "recipes": ["dronescomealivemod:crusher_core"] }
+}

@@ -17,6 +17,15 @@ public class ModMenuTypes {
     public static final RegistryObject<MenuType<ModuleFilterMenu>> MODULE_FILTER =
             MENUS.register("module_filter", () -> IForgeMenuType.create(ModuleFilterMenu::new));
 
+    public static final RegistryObject<MenuType<RedstoneGeneratorMenu>> REDSTONE_GENERATOR =
+            MENUS.register("redstone_generator", () -> IForgeMenuType.create(RedstoneGeneratorMenu::new));
+
+    public static final RegistryObject<MenuType<RedstoneCrusherMenu>> REDSTONE_CRUSHER =
+            MENUS.register("redstone_crusher", () -> IForgeMenuType.create(RedstoneCrusherMenu::new));
+
+    public static final RegistryObject<MenuType<RedstoneFurnaceMenu>> REDSTONE_FURNACE =
+            MENUS.register("redstone_furnace", () -> IForgeMenuType.create(RedstoneFurnaceMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

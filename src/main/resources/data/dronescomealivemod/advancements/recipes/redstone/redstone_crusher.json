@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["dronescomealivemod:crusher_core"] }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "dronescomealivemod:redstone_crusher" }
+    }
+  },
+  "requirements": [["has_core", "has_the_recipe"]],
+  "rewards": { "recipes": ["dronescomealivemod:redstone_crusher"] }
+}

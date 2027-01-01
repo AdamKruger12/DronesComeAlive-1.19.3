@@ -75,7 +75,7 @@ public class DroneHubBlockEntity extends BlockEntity {
     private FarmField.Plan farmPlan = FarmField.Plan.EMPTY;
     private boolean farmPlanStale = true;
     private long farmPlanTime;
-    // Mining: the layer the area's miners are digging, working from the top of the area down to bedrock. Not saved, so
+    // Mining: the layer the area's miners are digging, working from the top down to bedrock. Not saved, so
     // after a reload the miners start from the top again and also pick up anything placed in the pit since.
     private int mineLayer = Integer.MAX_VALUE;
     private List<BlockPos> mineTargets = List.of();
@@ -125,6 +125,22 @@ public class DroneHubBlockEntity extends BlockEntity {
             }
         }
         return best;
+    }
+
+    /** Revisit newly placed blocks above the layer currently being mined. */
+    public static void onBlockPlaced(Level level, BlockPos pos) {
+        Set<DroneHubBlockEntity> hubs = LOADED.get(level);
+        if (hubs == null) {
+            return;
+        }
+        for (DroneHubBlockEntity hub : hubs) {
+            if (hub.areaMin != null && hub.areaMax != null && pos.getX() >= hub.areaMin.getX()
+                    && pos.getX() <= hub.areaMax.getX() && pos.getZ() >= hub.areaMin.getZ()
+                    && pos.getZ() <= hub.areaMax.getZ()) {
+                hub.mineLayer = Math.max(hub.mineLayer, pos.getY());
+                hub.invalidateMinePlan();
+            }
+        }
     }
 
     /** Whether this hub powers the area a drone was programmed with. The drone's area may reach higher. */
@@ -206,7 +222,7 @@ public class DroneHubBlockEntity extends BlockEntity {
 
     /** The blocks left to mine in the current layer of the area; empty once it has been dug out down to bedrock. */
     public List<BlockPos> getMineTargets() {
-        if (this.level == null || this.areaMin == null || this.areaMax == null) {
+        if (this.level == null || this.areaMin == null || this.areaMax == null || this.landmarks.isEmpty()) {
             return List.of();
         }
         long now = this.level.getGameTime();
@@ -229,13 +245,19 @@ public class DroneHubBlockEntity extends BlockEntity {
         this.minePlanStale = true;
     }
 
+    /** The first linked landmark is on the horizontal path, even if a height marker is below it. */
+    public int getMineMarkerY() {
+        return this.landmarks.get(0).getY();
+    }
+
     // Finds the highest layer (at or below the current one) with something left to mine.
     private List<BlockPos> scanMineLayers() {
         // Miners clear the whole column, so anything sticking up above a height landmark is mined too.
         int top = this.level.getMaxBuildHeight() - 1;
         this.mineLayer = Math.min(this.mineLayer, top);
+        int markerY = this.getMineMarkerY();
         for (int layers = 0; layers < 64 && this.mineLayer >= this.level.getMinBuildHeight(); layers++) {
-            List<BlockPos> found = MineField.scanLayer(this.level, this.areaMin, this.areaMax, this.mineLayer);
+            List<BlockPos> found = MineField.scanLayer(this.level, this.areaMin, this.areaMax, this.mineLayer, markerY);
             if (!found.isEmpty()) {
                 return found;
             }
@@ -504,7 +526,7 @@ public class DroneHubBlockEntity extends BlockEntity {
     }
 
     private void setArea(BlockPos min, BlockPos max, List<BlockPos> landmarks) {
-        if (!min.equals(this.areaMin) || !max.equals(this.areaMax)) {
+        if (!min.equals(this.areaMin) || !max.equals(this.areaMax) || !landmarks.equals(this.landmarks)) {
             this.mineLayer = Integer.MAX_VALUE;
             this.minePlanStale = true;
         }

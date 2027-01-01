@@ -1,0 +1,4 @@
+{
+  "parent": "dronescomealivemod:block/redstone_furnace",
+  "textures": { "front": "minecraft:block/furnace_front_on" }
+}

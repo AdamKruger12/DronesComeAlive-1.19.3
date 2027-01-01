@@ -28,6 +28,31 @@ public class ModBlockEntities {
                     .of(DroneHubBlockEntity::new, ModBlocks.DRONE_HUB.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<RedstoneGeneratorBlockEntity>> REDSTONE_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("redstone_generator", () -> BlockEntityType.Builder
+                    .of(RedstoneGeneratorBlockEntity::new, ModBlocks.REDSTONE_GENERATOR.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<RedstoneBatteryBlockEntity>> REDSTONE_BATTERY =
+            BLOCK_ENTITY_TYPES.register("redstone_battery", () -> BlockEntityType.Builder
+                    .of(RedstoneBatteryBlockEntity::new, ModBlocks.REDSTONE_BATTERY.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<RedstoneCrusherBlockEntity>> REDSTONE_CRUSHER =
+            BLOCK_ENTITY_TYPES.register("redstone_crusher", () -> BlockEntityType.Builder
+                    .of(RedstoneCrusherBlockEntity::new, ModBlocks.REDSTONE_CRUSHER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<RedstoneFurnaceBlockEntity>> REDSTONE_FURNACE =
+            BLOCK_ENTITY_TYPES.register("redstone_furnace", () -> BlockEntityType.Builder
+                    .of(RedstoneFurnaceBlockEntity::new, ModBlocks.REDSTONE_FURNACE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<CopperWireBlockEntity>> COPPER_WIRE =
+            BLOCK_ENTITY_TYPES.register("copper_wire", () -> BlockEntityType.Builder
+                    .of(CopperWireBlockEntity::new, ModBlocks.COPPER_WIRE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<HubModuleBlockEntity>> HUB_MODULE =
             BLOCK_ENTITY_TYPES.register("hub_module", () -> BlockEntityType.Builder
                     .of(HubModuleBlockEntity::new, ModBlocks.HUB_EXPORT_MODULE.get(), ModBlocks.HUB_IMPORT_MODULE.get(),

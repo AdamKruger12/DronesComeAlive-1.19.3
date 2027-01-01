@@ -1,0 +1,4 @@
+{
+  "parent": "dronescomealivemod:block/redstone_generator",
+  "textures": { "front": "dronescomealivemod:block/redstone_generator_front_on" }
+}

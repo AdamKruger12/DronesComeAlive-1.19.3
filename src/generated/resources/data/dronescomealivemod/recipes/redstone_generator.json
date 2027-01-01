@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:cobblestone"
+    },
+    "O": {
+      "item": "dronescomealivemod:copper_coil"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "WCW",
+    "ORO",
+    "WCW"
+  ],
+  "result": {
+    "item": "dronescomealivemod:redstone_generator"
+  },
+  "show_notification": true
+}
